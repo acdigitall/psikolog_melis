@@ -208,11 +208,19 @@ function production_info(): ?array
 {
     return safe(function () {
         $row = db_one('SELECT * FROM `ProductionInfo` LIMIT 1');
-        if ($row) {
-            return $row;
+        if (!$row) {
+            $id = db_insert('ProductionInfo', [...DEFAULT_PRODUCTION, 'updatedAt' => now_sql()]);
+            $row = db_one('SELECT * FROM `ProductionInfo` WHERE id = ?', [$id]);
         }
-        $id = db_insert('ProductionInfo', [...DEFAULT_PRODUCTION, 'updatedAt' => now_sql()]);
-        return db_one('SELECT * FROM `ProductionInfo` WHERE id = ?', [$id]);
+        // Alt bilgi kutuları eskiden koddaydı: sütunu ekler ve o metinleri bir kez aktarır.
+        if (!array_key_exists('facts', $row)) {
+            db()->exec('ALTER TABLE `ProductionInfo` ADD COLUMN `facts` TEXT NULL');
+        }
+        if (($row['facts'] ?? null) === null) {
+            db_run('UPDATE `ProductionInfo` SET `facts` = ? WHERE id = ?', [json_encode(DEFAULT_PRODUCTION_FACTS, JSON_UNESCAPED_UNICODE), $row['id']]);
+            $row = db_one('SELECT * FROM `ProductionInfo` WHERE id = ?', [$row['id']]);
+        }
+        return $row;
     });
 }
 

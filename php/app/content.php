@@ -305,6 +305,13 @@ const DEFAULT_PRODUCTION = [
     'metaKeys' => 'terapi süreci, psikolog seansı nasıl geçer, terapi aşamaları',
 ];
 
+/** Süreç sayfasının en altındaki bilgi kutuları (panelden düzenlenir). */
+const DEFAULT_PRODUCTION_FACTS = [
+    ['title' => '50 dakika', 'desc' => 'Bireysel seans süresi. Çift seansları 60–75 dakika.'],
+    ['title' => 'Haftada bir', 'desc' => 'Başlangıçta önerilen sıklık; zamanla aralıklar açılır.'],
+    ['title' => 'Yüz yüze & online', 'desc' => "İzmir Alsancak'taki klinikte ya da güvenli görüntülü görüşmeyle."],
+];
+
 const DEFAULT_STEPS = [
     [
         'order' => 1,

@@ -16,11 +16,10 @@ page_hero([
     'description' => $info['desc'],
     'crumbs' => [['label' => 'Terapi süreci']],
 ]);
-$facts = [
-    ['50 dakika', 'Bireysel seans süresi. Çift seansları 60–75 dakika.'],
-    ['Haftada bir', 'Başlangıçta önerilen sıklık; zamanla aralıklar açılır.'],
-    ['Yüz yüze & online', "İzmir Alsancak'taki klinikte ya da güvenli görüntülü görüşmeyle."],
-];
+$facts = array_values(array_filter(
+    array_key_exists('facts', $info) ? parse_list($info['facts']) : DEFAULT_PRODUCTION_FACTS,
+    fn ($f) => is_array($f) && trim(($f['title'] ?? '') . ($f['desc'] ?? '')) !== ''
+));
 ?>
 <section class="mx-auto max-w-[1240px] px-6 py-16 md:py-24 lg:py-32 lg:px-10">
   <div class="grid gap-16 lg:grid-cols-[1fr_1.4fr] lg:gap-24">
@@ -41,14 +40,16 @@ $facts = [
   </div>
 </section>
 
+<?php if ($facts): ?>
 <section class="border-t border-line">
   <dl class="mx-auto grid max-w-[1240px] gap-10 px-6 py-20 md:grid-cols-3 lg:px-10">
-    <?php foreach ($facts as $i => [$k, $v]): ?>
+    <?php foreach ($facts as $i => $fact): ?>
       <div data-reveal <?= delay($i * 80) ?>>
-        <dt class="font-serif text-[2rem] leading-tight text-forest"><?= e($k) ?></dt>
-        <dd class="mt-3 max-w-xs text-muted leading-relaxed"><?= e($v) ?></dd>
+        <dt class="font-serif text-[2rem] leading-tight text-forest"><?= e($fact['title'] ?? '') ?></dt>
+        <dd class="mt-3 max-w-xs text-muted leading-relaxed"><?= e($fact['desc'] ?? '') ?></dd>
       </div>
     <?php endforeach; ?>
   </dl>
 </section>
+<?php endif; ?>
 <?php cta_band(); ?>

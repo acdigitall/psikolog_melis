@@ -204,6 +204,8 @@ function admin_singletons(): array
                 ['key' => 'title', 'label' => 'Sayfa başlığı *', 'required' => true],
                 ['key' => 'desc', 'label' => 'Sayfa açıklaması *', 'type' => 'textarea', 'rows' => 4, 'required' => true],
                 ['key' => 'img', 'label' => 'Kapak görseli *', 'type' => 'image', 'required' => true],
+                ['section' => 'Sayfa sonundaki bilgi kutuları'],
+                ['key' => 'facts', 'label' => 'Kutular (hepsini silerseniz bölüm gizlenir)', 'type' => 'repeater', 'columns' => $titleDesc],
                 ...seo_fields(),
             ],
         ],
