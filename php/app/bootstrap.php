@@ -4,7 +4,8 @@ declare(strict_types=1);
 const APP_DIR = __DIR__;
 define('ROOT_DIR', dirname(__DIR__));
 const STORAGE_DIR = APP_DIR . '/storage';
-define('UPLOAD_DIR', ROOT_DIR . '/uploads');
+/** Depoyla gelen yüklemeler; UPLOAD_DIR başka yeri gösterse de buradan okunmaya devam eder. */
+define('BUNDLED_UPLOAD_DIR', ROOT_DIR . '/uploads');
 
 ini_set('display_errors', '0');
 mb_internal_encoding('UTF-8');
@@ -47,6 +48,12 @@ function env(string $key, string $default = ''): string
     }
     return env_file()[$key] ?? $default;
 }
+
+/*
+ * Panelden yüklenen dosyaların klasörü. Hostinger her deploy'da public_html'i depodan
+ * yeniden kurduğu için sunucuda UPLOAD_DIR, deploy'un dokunmadığı bir klasörü göstermeli.
+ */
+define('UPLOAD_DIR', rtrim(env('UPLOAD_DIR', BUNDLED_UPLOAD_DIR), '/'));
 
 function is_https(): bool
 {

@@ -388,6 +388,9 @@ function serve_upload(string $name): void
     $types = ['jpg' => 'image/jpeg', 'jpeg' => 'image/jpeg', 'png' => 'image/png', 'webp' => 'image/webp', 'gif' => 'image/gif', 'svg' => 'image/svg+xml', 'pdf' => 'application/pdf'];
     $ext = strtolower(pathinfo($name, PATHINFO_EXTENSION));
     $path = UPLOAD_DIR . '/' . $name;
+    if (!is_file($path)) {
+        $path = BUNDLED_UPLOAD_DIR . '/' . $name;
+    }
 
     if (!preg_match('/^[A-Za-z0-9][A-Za-z0-9._-]{0,200}$/', $name) || str_contains($name, '..') || !isset($types[$ext]) || !is_file($path)) {
         http_response_code(404);
