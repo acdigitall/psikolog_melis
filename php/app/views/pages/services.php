@@ -8,7 +8,7 @@ $meta = page_meta([
 ]);
 $header = page_header('services');
 page_hero([
-    'image' => '/images/hero-nefes.jpg',
+    'image' => ($header['image'] ?? null) ?: '/images/hero-nefes.jpg',
     'title' => ($header['title'] ?? null) ?: 'Size nasıl destek olabilirim?',
     'description' => $header['description'] ?? null,
     'crumbs' => [['label' => 'Çalışma Alanları']],

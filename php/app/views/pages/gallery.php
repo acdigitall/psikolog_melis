@@ -8,7 +8,7 @@ $meta = page_meta([
 $items = gallery_items();
 $header = page_header('gallery');
 page_hero([
-    'image' => '/images/klinik-salon.jpg',
+    'image' => ($header['image'] ?? null) ?: '/images/klinik-salon.jpg',
     'title' => ($header['title'] ?? null) ?: 'Klinik & seans odası',
     'description' => $header['description'] ?? null,
     'crumbs' => [['label' => 'Klinik']],

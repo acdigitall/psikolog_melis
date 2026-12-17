@@ -161,6 +161,7 @@ CREATE TABLE IF NOT EXISTS `PageHeader` (
   `pageIdentifier` varchar(191) COLLATE utf8mb4_unicode_ci NOT NULL,
   `title` varchar(191) COLLATE utf8mb4_unicode_ci NOT NULL,
   `description` text COLLATE utf8mb4_unicode_ci NOT NULL,
+  `image` varchar(191) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `updatedAt` datetime(3) NOT NULL,
   PRIMARY KEY (`id`),
   UNIQUE KEY `PageHeader_pageIdentifier_key` (`pageIdentifier`)

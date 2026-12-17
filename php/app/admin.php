@@ -11,6 +11,7 @@ const ADMIN_MESSAGES = [
     'error' => ['error', 'İşlem sırasında bir hata oluştu.'],
     'large' => ['error', 'Gönderilen dosya, sunucunun izin verdiği boyuttan büyük.'],
     'denied' => ['error', 'Oturum doğrulanamadı. Sayfayı yenileyip tekrar deneyin.'],
+    'upload' => ['error', 'Görsel yüklenemedi. Yalnızca 8 MB’a kadar JPG, PNG, WEBP veya GIF yükleyebilirsiniz.'],
 ];
 
 const INPUT_CLASS = 'w-full bg-stone-50 border border-stone-200 px-4 py-3 text-stone-900 focus:outline-none focus:border-amber-700 rounded';
@@ -343,10 +344,23 @@ function admin_save_header(string $id, array $resources, array $singletons): voi
     }
     $title = normalize_text($_POST['title'] ?? '');
     $description = normalize_text($_POST['description'] ?? '');
+    $image = normalize_text($_POST['image'] ?? '');
+    if (($_FILES['upload']['error']['image'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE) {
+        $saved = save_upload([
+            'tmp_name' => $_FILES['upload']['tmp_name']['image'],
+            'error' => $_FILES['upload']['error']['image'],
+            'size' => $_FILES['upload']['size']['image'],
+        ], false);
+        if (isset($saved['error'])) {
+            redirect("/admin/$id?m=upload");
+        }
+        $image = $saved['url'];
+    }
     try {
+        ensure_page_header_image();
         db_run(
-            'INSERT INTO `PageHeader` (pageIdentifier, title, description, updatedAt) VALUES (?, ?, ?, ?) ON DUPLICATE KEY UPDATE title = VALUES(title), description = VALUES(description), updatedAt = VALUES(updatedAt)',
-            [$id, $title, $description, now_sql()]
+            'INSERT INTO `PageHeader` (pageIdentifier, title, description, image, updatedAt) VALUES (?, ?, ?, ?, ?) ON DUPLICATE KEY UPDATE title = VALUES(title), description = VALUES(description), image = VALUES(image), updatedAt = VALUES(updatedAt)',
+            [$id, $title, $description, $image !== '' ? $image : null, now_sql()]
         );
         redirect("/admin/$id?m=saved");
     } catch (PDOException $e) {
@@ -698,7 +712,7 @@ function page_header_form(string $id): void
     ?>
     <section class="<?= CARD_CLASS ?> mb-12">
       <h2 class="text-xl font-serif font-bold text-stone-900 mb-6 pb-2 border-b border-stone-100 uppercase">Sayfa Başlık &amp; Açıklama Bilgileri</h2>
-      <form method="post" action="/admin/page-header/<?= e($id) ?>" class="space-y-6">
+      <form method="post" action="/admin/page-header/<?= e($id) ?>" enctype="multipart/form-data" class="space-y-6">
         <?= csrf_field() ?>
         <div class="space-y-2">
           <label class="<?= LABEL_CLASS ?>">Başlık *</label>
@@ -707,6 +721,17 @@ function page_header_form(string $id): void
         <div class="space-y-2">
           <label class="<?= LABEL_CLASS ?>">Açıklama (İsteğe Bağlı)</label>
           <textarea name="description" rows="4" placeholder="Başlığın altında görüntülenecek açıklama metni..." class="<?= INPUT_CLASS ?> resize-y"><?= e($header['description'] ?? '') ?></textarea>
+        </div>
+        <div class="space-y-2">
+          <label class="<?= LABEL_CLASS ?>">Sağdaki görsel (İsteğe Bağlı)</label>
+          <div class="flex flex-col sm:flex-row gap-4 items-start">
+            <img id="preview-header-<?= e($id) ?>" src="<?= e($header['image'] ?? '') ?>" alt="" class="h-24 w-32 object-cover rounded border border-stone-200 bg-stone-100<?= empty($header['image']) ? ' hidden' : '' ?>">
+            <div class="flex-1 w-full space-y-2">
+              <input type="file" name="upload[image]" accept="image/*" data-preview="preview-header-<?= e($id) ?>" class="block w-full text-sm text-stone-600 file:mr-4 file:py-2 file:px-4 file:rounded file:border-0 file:bg-stone-900 file:text-white file:text-xs file:font-bold file:cursor-pointer">
+              <input type="text" name="image" value="<?= e($header['image'] ?? '') ?>" placeholder="/uploads/... ya da https://..." class="<?= INPUT_CLASS ?> text-sm">
+              <p class="text-xs text-stone-500">Boş bırakırsanız sayfanın varsayılan görseli kullanılır.</p>
+            </div>
+          </div>
         </div>
         <div class="pt-4 border-t border-stone-100 flex justify-end"><button type="submit" class="<?= SAVE_BUTTON ?>">Kaydet</button></div>
       </form>

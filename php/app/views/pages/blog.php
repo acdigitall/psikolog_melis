@@ -12,7 +12,7 @@ $rest = array_slice($posts, 1);
 $hoverZoom = 'transition-transform ease-[cubic-bezier(.22,1,.36,1)] group-hover:scale-[1.03]';
 
 page_hero([
-    'image' => '/images/blog-gunluk.jpg',
+    'image' => ($header['image'] ?? null) ?: '/images/blog-gunluk.jpg',
     'title' => ($header['title'] ?? null) ?: 'Blog Yazıları',
     'description' => $header['description'] ?? null,
     'crumbs' => [['label' => 'Blog Yazıları']],

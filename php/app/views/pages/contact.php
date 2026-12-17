@@ -26,7 +26,7 @@ $row = function (string $label, string $html): void {
 
 page_hero([
     'background' => 'scene-cizim',
-    'image' => '/images/klinik-detay.jpg',
+    'image' => ($header['image'] ?? null) ?: '/images/klinik-detay.jpg',
     'title' => ($header['title'] ?? null) ?: 'İletişim',
     'description' => $header['description'] ?? null,
     'crumbs' => [['label' => 'İletişim']],

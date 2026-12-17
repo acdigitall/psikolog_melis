@@ -39,6 +39,15 @@ function page_header(string $identifier): ?array
     return safe(fn () => db_one('SELECT * FROM `PageHeader` WHERE pageIdentifier = ?', [$identifier]));
 }
 
+/** Eski veritabanlarında PageHeader.image sütunu yoksa ekler. */
+function ensure_page_header_image(): void
+{
+    $have = array_column(db_all('SHOW COLUMNS FROM `PageHeader`'), 'Field');
+    if (!in_array('image', $have, true)) {
+        db()->exec('ALTER TABLE `PageHeader` ADD COLUMN `image` VARCHAR(191) NULL');
+    }
+}
+
 function services(): array
 {
     static $cache = null;

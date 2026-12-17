@@ -29,7 +29,7 @@ $meta = page_meta([
 
 page_hero([
     'background' => 'scene-suluboya',
-    'image' => '/images/klinik-pencere.jpg',
+    'image' => ($header['image'] ?? null) ?: '/images/klinik-pencere.jpg',
     'title' => ($header['title'] ?? null) ?: 'Hakkımda',
     'description' => $header['description'] ?? null,
     'crumbs' => [['label' => 'Hakkımda']],

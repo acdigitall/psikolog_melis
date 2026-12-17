@@ -10,7 +10,7 @@ $meta = page_meta([
     'image' => '/images/surec-yolculuk.jpg',
 ]);
 page_hero([
-    'image' => '/images/surec-yolculuk.jpg',
+    'image' => ($header['image'] ?? null) ?: '/images/surec-yolculuk.jpg',
     'title' => ($header['title'] ?? null) ?: $info['title'],
     'description' => ($header['description'] ?? null) ?: $info['desc'],
     'crumbs' => [['label' => 'Terapi süreci']],
