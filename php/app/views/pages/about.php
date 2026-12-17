@@ -11,7 +11,9 @@ $policies = array_values(array_filter(
     isset($raw['policies']) ? parse_list($raw['policies']) : parse_list(DEFAULT_ABOUT['policies']),
     fn ($p) => is_array($p) && trim(($p['title'] ?? '') . ($p['desc'] ?? '')) !== ''
 ));
-$areas = split_csv($d['materials'] ?? '');
+// Varsayılan yalnızca kayıt hiç yokken kullanılır; panelde liste boşaltılırsa bölüm gizlenir.
+$areas = split_csv(isset($raw['materials']) ? (string) $raw['materials'] : DEFAULT_ABOUT['materials']);
+$areasTitle = isset($raw['materialsTitle']) ? trim((string) $raw['materialsTitle']) : DEFAULT_ABOUT['materialsTitle'];
 
 // Yaklaşımlar (eskiden ayrı sayfaydı; içerik admin'de "Hakkımda › Yaklaşımlar"dan düzenlenir)
 $approachRaw = approaches_page();
@@ -136,8 +138,8 @@ page_hero([
   </div>
   <?php if ($areas): ?>
     <div data-reveal class="scene-kolaj mt-24 md:mt-32 rounded-[2rem] bg-sage-light/70 p-8 md:p-14">
-      <h3 class="h-sub"><?= e($d['materialsTitle']) ?></h3>
-      <ul class="mt-8 flex flex-wrap gap-3">
+      <?php if ($areasTitle !== ''): ?><h3 class="h-sub"><?= e($areasTitle) ?></h3><?php endif; ?>
+      <ul class="<?= $areasTitle !== '' ? 'mt-8 ' : '' ?>flex flex-wrap gap-3">
         <?php foreach ($areas as $a): ?>
           <li class="rounded-full bg-paper px-5 py-2.5 font-serif text-[1.15rem] text-forest"><?= e($a) ?></li>
         <?php endforeach; ?>
