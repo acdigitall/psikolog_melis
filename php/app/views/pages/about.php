@@ -6,7 +6,11 @@ foreach ([...DEFAULT_ABOUT, ...$raw] as $k => $v) {
 }
 $header = page_header('about');
 $highlights = parse_list($raw['brochureHighlights'] ?? null) ?: parse_list(DEFAULT_ABOUT['brochureHighlights']);
-$policies = parse_list($raw['policies'] ?? null) ?: parse_list(DEFAULT_ABOUT['policies']);
+// Varsayılan ilkeler yalnızca kayıt hiç yokken kullanılır; panelde hepsi silinirse bölüm gizlenir.
+$policies = array_values(array_filter(
+    isset($raw['policies']) ? parse_list($raw['policies']) : parse_list(DEFAULT_ABOUT['policies']),
+    fn ($p) => is_array($p) && trim(($p['title'] ?? '') . ($p['desc'] ?? '')) !== ''
+));
 $areas = split_csv($d['materials'] ?? '');
 
 // Yaklaşımlar (eskiden ayrı sayfaydı; içerik admin'de "Hakkımda › Yaklaşımlar"dan düzenlenir)
@@ -142,6 +146,7 @@ page_hero([
   <?php endif; ?>
 </section>
 
+<?php if ($policies): ?>
 <section class="border-t border-line">
   <div class="mx-auto max-w-[1240px] px-6 py-16 md:py-24 lg:py-32 lg:px-10">
     <h2 data-reveal class="h-section max-w-2xl"><?= e($d['policyTitle']) ?></h2>
@@ -156,5 +161,6 @@ page_hero([
     <a data-reveal href="/services" class="link-line mt-16">Çalışma alanlarım <?= arrow_right() ?></a>
   </div>
 </section>
+<?php endif; ?>
 <?php render_blocks('about'); ?>
 <?php cta_band(); ?>
