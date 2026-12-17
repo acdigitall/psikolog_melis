@@ -1,11 +1,18 @@
 <?php
 $raw = about_page();
 $d = [];
+// Varsayılan metin yalnızca alan hiç kaydedilmemişse (NULL) kullanılır; panelde boş bırakılan metin sitede gösterilmez.
+// Görseller boşsa varsayılan görsel kalır, aksi hâlde sayfa düzeni bozulur.
 foreach ([...DEFAULT_ABOUT, ...$raw] as $k => $v) {
-    $d[$k] = $v ?: (DEFAULT_ABOUT[$k] ?? $v);
+    $isImage = in_array($k, ['storyImg', 'bridgeImg'], true);
+    $d[$k] = ($v === null || ($isImage && trim((string) $v) === '')) ? (DEFAULT_ABOUT[$k] ?? $v) : $v;
 }
+$has = fn (string $k): bool => trim((string) ($d[$k] ?? '')) !== '';
 $header = page_header('about');
-$highlights = parse_list($raw['brochureHighlights'] ?? null) ?: parse_list(DEFAULT_ABOUT['brochureHighlights']);
+$highlights = array_values(array_filter(
+    isset($raw['brochureHighlights']) ? parse_list($raw['brochureHighlights']) : parse_list(DEFAULT_ABOUT['brochureHighlights']),
+    fn ($h) => is_array($h) && trim(($h['title'] ?? '') . ($h['desc'] ?? '')) !== ''
+));
 // Varsayılan ilkeler yalnızca kayıt hiç yokken kullanılır; panelde hepsi silinirse bölüm gizlenir.
 $policies = array_values(array_filter(
     isset($raw['policies']) ? parse_list($raw['policies']) : parse_list(DEFAULT_ABOUT['policies']),
@@ -47,11 +54,13 @@ page_hero([
       <div class="arch relative aspect-[4/5] max-w-[480px] bg-sage-light"><?= img_fill($d['storyImg'], '', '', true) ?></div>
     </div>
     <div data-reveal class="lg:pt-10">
-      <h2 class="h-section"><?= e($d['storyTitle']) ?></h2>
-      <div class="mt-10 max-w-xl space-y-6 text-[1.08rem] leading-[1.8] text-ink/80">
-        <p class="first-letter:float-left first-letter:mr-3 first-letter:mt-1 first-letter:font-serif first-letter:text-[4.4rem] first-letter:leading-[0.8] first-letter:text-forest"><?= e($d['storyDesc1']) ?></p>
-        <p><?= e($d['storyDesc2']) ?></p>
+      <?php if ($has('storyTitle')): ?><h2 class="h-section"><?= e($d['storyTitle']) ?></h2><?php endif; ?>
+      <?php if ($has('storyDesc1') || $has('storyDesc2')): ?>
+      <div class="<?= $has('storyTitle') ? 'mt-10 ' : '' ?>max-w-xl space-y-6 text-[1.08rem] leading-[1.8] text-ink/80">
+        <?php if ($has('storyDesc1')): ?><p class="first-letter:float-left first-letter:mr-3 first-letter:mt-1 first-letter:font-serif first-letter:text-[4.4rem] first-letter:leading-[0.8] first-letter:text-forest"><?= e($d['storyDesc1']) ?></p><?php endif; ?>
+        <?php if ($has('storyDesc2')): ?><p><?= e($d['storyDesc2']) ?></p><?php endif; ?>
       </div>
+      <?php endif; ?>
     </div>
   </div>
 </section>
@@ -59,10 +68,10 @@ page_hero([
 <section class="bg-forest text-paper">
   <div class="mx-auto grid max-w-[1240px] items-center gap-14 px-6 py-16 md:py-24 lg:py-32 lg:grid-cols-[1.1fr_1fr] lg:gap-24 lg:px-10">
     <div data-reveal>
-      <p class="kicker mb-6 !text-sage-light"><?= e($d['bridgeLabel']) ?></p>
-      <h2 class="h-section !text-paper"><?= with_breaks($d['bridgeTitle']) ?></h2>
-      <p class="mt-8 max-w-xl text-[1.08rem] leading-[1.75] text-paper/80"><?= e($d['bridgeDesc1']) ?></p>
-      <p class="mt-5 max-w-xl text-[15px] leading-relaxed text-paper/60"><?= e($d['bridgeDesc2']) ?></p>
+      <?php if ($has('bridgeLabel')): ?><p class="kicker mb-6 !text-sage-light"><?= e($d['bridgeLabel']) ?></p><?php endif; ?>
+      <?php if ($has('bridgeTitle')): ?><h2 class="h-section !text-paper"><?= with_breaks($d['bridgeTitle']) ?></h2><?php endif; ?>
+      <?php if ($has('bridgeDesc1')): ?><p class="mt-8 max-w-xl text-[1.08rem] leading-[1.75] text-paper/80"><?= e($d['bridgeDesc1']) ?></p><?php endif; ?>
+      <?php if ($has('bridgeDesc2')): ?><p class="mt-5 max-w-xl text-[15px] leading-relaxed text-paper/60"><?= e($d['bridgeDesc2']) ?></p><?php endif; ?>
     </div>
     <div data-reveal="image" class="relative aspect-[4/5] overflow-hidden rounded-[1.25rem] bg-forest-dark"><?= img_fill($d['bridgeImg']) ?></div>
   </div>
@@ -122,10 +131,11 @@ page_hero([
 </div>
 
 <section class="mx-auto max-w-[1240px] px-6 py-16 md:py-24 lg:py-32 lg:px-10">
+  <?php if ($has('brochureTitle') || $has('brochureDesc') || $highlights): ?>
   <div class="grid gap-14 lg:grid-cols-[1fr_1.5fr] lg:gap-24">
     <div data-reveal>
-      <h2 class="h-section"><?= e($d['brochureTitle']) ?></h2>
-      <p class="lead mt-6 max-w-sm"><?= e($d['brochureDesc']) ?></p>
+      <?php if ($has('brochureTitle')): ?><h2 class="h-section"><?= e($d['brochureTitle']) ?></h2><?php endif; ?>
+      <?php if ($has('brochureDesc')): ?><p class="lead <?= $has('brochureTitle') ? 'mt-6 ' : '' ?>max-w-sm"><?= e($d['brochureDesc']) ?></p><?php endif; ?>
     </div>
     <dl class="border-t border-line">
       <?php foreach ($highlights as $i => $item): ?>
@@ -136,6 +146,7 @@ page_hero([
       <?php endforeach; ?>
     </dl>
   </div>
+  <?php endif; ?>
   <?php if ($areas): ?>
     <div data-reveal class="scene-kolaj mt-24 md:mt-32 rounded-[2rem] bg-sage-light/70 p-8 md:p-14">
       <?php if ($areasTitle !== ''): ?><h3 class="h-sub"><?= e($areasTitle) ?></h3><?php endif; ?>
@@ -151,8 +162,8 @@ page_hero([
 <?php if ($policies): ?>
 <section class="border-t border-line">
   <div class="mx-auto max-w-[1240px] px-6 py-16 md:py-24 lg:py-32 lg:px-10">
-    <h2 data-reveal class="h-section max-w-2xl"><?= e($d['policyTitle']) ?></h2>
-    <div class="mt-14 grid gap-5 md:grid-cols-3">
+    <?php if ($has('policyTitle')): ?><h2 data-reveal class="h-section max-w-2xl"><?= e($d['policyTitle']) ?></h2><?php endif; ?>
+    <div class="<?= $has('policyTitle') ? 'mt-14 ' : '' ?>grid gap-5 md:grid-cols-3">
       <?php foreach ($policies as $i => $p): ?>
         <div data-reveal <?= delay($i * 90) ?> class="rounded-[1.75rem] p-8 <?= ['bg-sand', 'bg-mist', 'bg-sage-light/70'][$i % 3] ?>">
           <h3 class="font-serif text-[1.5rem] leading-tight"><?= e($p['title'] ?? '') ?></h3>
