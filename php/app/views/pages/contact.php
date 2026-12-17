@@ -40,14 +40,19 @@ page_hero([
         if (!empty($settings['address'])) {
             $row('Adres', '<address class="not-italic">' . e($settings['address']) . '</address>');
         }
-        $row('Ulaşım', '<span class="block text-[1.1rem] leading-relaxed font-sans text-ink/75">Alsancak İZBAN istasyonu, Alsancak vapur iskelesi ve Konak tramvay hattına yürüme mesafesinde. <a href="/izmir-psikolog" class="text-forest underline decoration-line underline-offset-4 hover:text-olive">Ulaşım ve hizmet bölgeleri</a></span>');
+        $transport = trim((string) ($settings['transport'] ?? ''));
+        if ($transport !== '') {
+            $row('Ulaşım', '<span class="block text-[1.1rem] leading-relaxed font-sans text-ink/75">' . nl2br(e($transport)) . ' <a href="/izmir-psikolog" class="text-forest underline decoration-line underline-offset-4 hover:text-olive">Ulaşım ve hizmet bölgeleri</a></span>');
+        }
         foreach ($phones as $p) {
             $row((string) ($p['label'] ?? 'Telefon'), '<a href="' . e(tel_href($p['value'] ?? '')) . '" class="hover:text-olive transition-colors">' . e($p['value'] ?? '') . '</a>');
         }
         foreach ($emails as $m) {
             $row((string) ($m['label'] ?? 'E-posta'), '<a href="mailto:' . e($m['value'] ?? '') . '" class="hover:text-olive transition-colors break-all">' . e($m['value'] ?? '') . '</a>');
         }
-        $row('Çalışma saatleri', 'Hafta içi 10:00–20:00<br>Cumartesi 10:00–16:00');
+        if ($hours = contact_hours($settings)) {
+            $row('Çalışma saatleri', implode('<br>', array_map(fn ($h) => e(trim(($h['label'] ?? '') . ' ' . ($h['value'] ?? ''))), $hours)));
+        }
         if ($socialLinks) {
             $links = '';
             foreach ($socialLinks as $s) {

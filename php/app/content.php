@@ -305,6 +305,14 @@ const DEFAULT_PRODUCTION = [
     'metaKeys' => 'terapi süreci, psikolog seansı nasıl geçer, terapi aşamaları',
 ];
 
+/** İletişim Ayarları'ndaki çalışma saatleri ve ulaşım metninin ilk değerleri (panelden düzenlenir). */
+const DEFAULT_HOURS = [
+    ['label' => 'Hafta içi', 'value' => '10:00–20:00'],
+    ['label' => 'Cumartesi', 'value' => '10:00–16:00'],
+    ['label' => 'Pazar', 'value' => 'Kapalı'],
+];
+const DEFAULT_TRANSPORT = 'Alsancak İZBAN istasyonu, Alsancak vapur iskelesi ve Konak tramvay hattına yürüme mesafesinde.';
+
 /** Süreç sayfasının en altındaki bilgi kutuları (panelden düzenlenir). */
 const DEFAULT_PRODUCTION_FACTS = [
     ['title' => '50 dakika', 'desc' => 'Bireysel seans süresi. Çift seansları 60–75 dakika.'],

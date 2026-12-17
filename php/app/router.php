@@ -200,13 +200,17 @@ function send_llms(): void
     if (!empty($c['email'])) {
         $lines[] = '- E-posta: ' . $c['email'];
     }
+    if ($hours = contact_hours($c)) {
+        $lines[] = '- Çalışma saatleri: ' . implode(', ', array_map(fn ($h) => trim(($h['label'] ?? '') . ' ' . ($h['value'] ?? '')), $hours));
+    }
+    if (trim((string) ($c['transport'] ?? '')) !== '') {
+        $lines[] = '- Ulaşım: ' . preg_replace('/\s+/', ' ', trim((string) $c['transport']));
+    }
     array_push(
         $lines,
-        '- Çalışma saatleri: Pazartesi–Cuma 10:00–20:00, Cumartesi 10:00–16:00, Pazar kapalı',
         '- Seans süresi: bireysel 50 dakika, çift seansı 60–75 dakika',
         '- Seans biçimi: yüz yüze (Alsancak, İzmir) ve online',
         '- Yüz yüze hizmet verilen ilçeler: ' . implode(', ', IZMIR_DISTRICTS),
-        '- Ulaşım: Alsancak İZBAN istasyonu, Alsancak vapur iskelesi, Konak metro ve tramvay hattı',
         "- Randevu: $url/quote",
         '',
         '## Hizmetler',

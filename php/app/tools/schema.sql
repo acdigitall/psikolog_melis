@@ -86,6 +86,8 @@ CREATE TABLE IF NOT EXISTS `ContactSettings` (
   `mapIframe` text COLLATE utf8mb4_unicode_ci NOT NULL,
   `logo` text COLLATE utf8mb4_unicode_ci,
   `logoFooter` text COLLATE utf8mb4_unicode_ci,
+  `hours` text COLLATE utf8mb4_unicode_ci,
+  `transport` text COLLATE utf8mb4_unicode_ci,
   `updatedAt` datetime(3) NOT NULL,
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

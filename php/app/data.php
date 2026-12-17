@@ -15,7 +15,7 @@ function contact_settings(): ?array
     return $cache = safe(function () {
         $row = db_one('SELECT * FROM `ContactSettings` LIMIT 1');
         if ($row) {
-            return $row;
+            return migrate_contact_extras($row);
         }
         $id = db_insert('ContactSettings', [
             'address' => 'Kıbrıs Şehitleri Caddesi No: 00/0, Alsancak, 35220 Konak / İzmir',
@@ -30,8 +30,39 @@ function contact_settings(): ?array
             'logoFooter' => '',
             'updatedAt' => now_sql(),
         ]);
-        return db_one('SELECT * FROM `ContactSettings` WHERE id = ?', [$id]);
+        return migrate_contact_extras(db_one('SELECT * FROM `ContactSettings` WHERE id = ?', [$id]));
     });
+}
+
+/**
+ * Çalışma saatleri ve ulaşım eskiden koddaydı: sütunları ekler ve o metinleri bir kez aktarır.
+ * Yalnızca NULL olan alan doldurulur; panelde boşaltılan alan boş kalır.
+ */
+function migrate_contact_extras(array $row): array
+{
+    if (!array_key_exists('hours', $row)) {
+        db()->exec('ALTER TABLE `ContactSettings` ADD COLUMN `hours` TEXT NULL');
+    }
+    if (!array_key_exists('transport', $row)) {
+        db()->exec('ALTER TABLE `ContactSettings` ADD COLUMN `transport` TEXT NULL');
+    }
+    if (($row['hours'] ?? null) === null || ($row['transport'] ?? null) === null) {
+        db_run(
+            'UPDATE `ContactSettings` SET `hours` = COALESCE(`hours`, ?), `transport` = COALESCE(`transport`, ?) WHERE id = ?',
+            [json_encode(DEFAULT_HOURS, JSON_UNESCAPED_UNICODE), DEFAULT_TRANSPORT, $row['id']]
+        );
+        $row = db_one('SELECT * FROM `ContactSettings` WHERE id = ?', [$row['id']]);
+    }
+    return $row;
+}
+
+/** Panelde girilen çalışma saatleri; boş satırlar atlanır. */
+function contact_hours(?array $settings): array
+{
+    return array_values(array_filter(
+        parse_list($settings['hours'] ?? null),
+        fn ($h) => is_array($h) && trim(($h['label'] ?? '') . ($h['value'] ?? '')) !== ''
+    ));
 }
 
 function page_header(string $identifier): ?array

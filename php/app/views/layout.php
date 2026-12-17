@@ -129,12 +129,14 @@ $footerLink = 'text-paper/65 hover:text-paper transition-colors duration-300';
         </ul>
       </div>
       <div class="col-span-2 sm:col-span-1">
+        <?php if ($hours = contact_hours($settings)): ?>
         <h4 class="mb-5 font-sans text-sm text-paper/45">Çalışma saatleri</h4>
         <dl class="space-y-2.5 text-[15px] text-paper/65">
-          <div class="flex justify-between gap-6"><dt>Hafta içi</dt><dd>10:00–20:00</dd></div>
-          <div class="flex justify-between gap-6"><dt>Cumartesi</dt><dd>10:00–16:00</dd></div>
-          <div class="flex justify-between gap-6"><dt>Pazar</dt><dd>Kapalı</dd></div>
+          <?php foreach ($hours as $h): ?>
+            <div class="flex justify-between gap-6"><dt><?= e($h['label'] ?? '') ?></dt><dd><?= e($h['value'] ?? '') ?></dd></div>
+          <?php endforeach; ?>
         </dl>
+        <?php endif; ?>
         <?php if ($socialLinks): ?>
           <ul class="mt-8 flex flex-wrap gap-3">
             <?php foreach ($socialLinks as $s): $platform = ($s['name'] ?? '') ?: ($s['platform'] ?? ''); ?>
