@@ -1,18 +1,19 @@
 <?php
-$info = production_info() ?? ['title' => 'Terapi süreci nasıl ilerler?', 'desc' => '', 'metaTitle' => null, 'metaDesc' => null, 'metaKeys' => null];
-$header = page_header('production');
+$info = production_info() ?? ['title' => 'Terapi süreci nasıl ilerler?', 'desc' => '', 'img' => '', 'metaTitle' => null, 'metaDesc' => null, 'metaKeys' => null];
+$heroImage = ($info['img'] ?? '') ?: '/images/surec-yolculuk.jpg';
 $steps = production_steps();
 $meta = page_meta([
     'title' => $info['metaTitle'] ?: 'Terapi Süreci Nasıl İlerler? · İzmir Psikolog',
     'description' => $info['metaDesc'] ?: ($info['desc'] ?: 'İlk görüşmeden sonlandırmaya kadar adım adım terapi süreci.'),
     'keywords' => $info['metaKeys'],
     'path' => '/production',
-    'image' => '/images/surec-yolculuk.jpg',
+    'image' => $heroImage,
 ]);
+// Başlık, açıklama ve görsel paneldeki "Terapi Süreci" sayfasından gelir.
 page_hero([
-    'image' => ($header['image'] ?? null) ?: '/images/surec-yolculuk.jpg',
-    'title' => ($header['title'] ?? null) ?: $info['title'],
-    'description' => ($header['description'] ?? null) ?: $info['desc'],
+    'image' => $heroImage,
+    'title' => $info['title'],
+    'description' => $info['desc'],
     'crumbs' => [['label' => 'Terapi süreci']],
 ]);
 $facts = [
