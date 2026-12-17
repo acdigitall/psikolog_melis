@@ -40,13 +40,17 @@ $facts = array_values(array_filter(
   </div>
 </section>
 
-<?php if ($facts): ?>
+<?php if ($facts):
+    // Kutu sayısına göre yerleşim: tek kutu ortalanır, ikisi iki sütuna, fazlası üç sütuna yayılır.
+    $single = count($facts) === 1;
+    $columns = $single ? 'text-center' : (count($facts) === 2 ? 'md:grid-cols-2' : 'md:grid-cols-3');
+?>
 <section class="border-t border-line">
-  <dl class="mx-auto grid max-w-[1240px] gap-10 px-6 py-20 md:grid-cols-3 lg:px-10">
+  <dl class="mx-auto grid max-w-[1240px] gap-10 px-6 py-20 lg:px-10 <?= $columns ?>">
     <?php foreach ($facts as $i => $fact): ?>
       <div data-reveal <?= delay($i * 80) ?>>
         <dt class="font-serif text-[2rem] leading-tight text-forest"><?= e($fact['title'] ?? '') ?></dt>
-        <dd class="mt-3 max-w-xs text-muted leading-relaxed"><?= e($fact['desc'] ?? '') ?></dd>
+        <dd class="mt-3 text-muted leading-relaxed <?= $single ? 'mx-auto max-w-md' : 'max-w-xs' ?>"><?= e($fact['desc'] ?? '') ?></dd>
       </div>
     <?php endforeach; ?>
   </dl>
