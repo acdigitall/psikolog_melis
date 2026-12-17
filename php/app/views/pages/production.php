@@ -41,16 +41,20 @@ $facts = array_values(array_filter(
 </section>
 
 <?php if ($facts):
-    // Kutu sayısına göre yerleşim: tek kutu ortalanır, ikisi iki sütuna, fazlası üç sütuna yayılır.
-    $single = count($facts) === 1;
-    $columns = $single ? 'text-center' : (count($facts) === 2 ? 'md:grid-cols-2' : 'md:grid-cols-3');
+    // Üç ve üzeri kutu üç sütuna yayılır; daha azsa kutular ortalanır, ikisi dar bir alanda yan yana durur.
+    $centered = count($facts) < 3;
+    $layout = match (count($facts)) {
+        1 => 'max-w-[1240px] text-center',
+        2 => 'max-w-[880px] text-center md:grid-cols-2',
+        default => 'max-w-[1240px] md:grid-cols-3',
+    };
 ?>
 <section class="border-t border-line">
-  <dl class="mx-auto grid max-w-[1240px] gap-10 px-6 py-20 lg:px-10 <?= $columns ?>">
+  <dl class="mx-auto grid gap-10 px-6 py-20 lg:px-10 <?= $layout ?>">
     <?php foreach ($facts as $i => $fact): ?>
       <div data-reveal <?= delay($i * 80) ?>>
         <dt class="font-serif text-[2rem] leading-tight text-forest"><?= e($fact['title'] ?? '') ?></dt>
-        <dd class="mt-3 text-muted leading-relaxed <?= $single ? 'mx-auto max-w-md' : 'max-w-xs' ?>"><?= e($fact['desc'] ?? '') ?></dd>
+        <dd class="mt-3 max-w-xs text-muted leading-relaxed <?= $centered ? 'mx-auto' : '' ?>"><?= e($fact['desc'] ?? '') ?></dd>
       </div>
     <?php endforeach; ?>
   </dl>
