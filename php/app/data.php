@@ -215,6 +215,39 @@ function approaches_page(): array
     }, []) ?: [];
 }
 
+/** S.S.S. kaydı. Tablo yoksa oluşturulur ve koddaki FAQS listesiyle bir kez doldurulur. */
+function faq_page(): array
+{
+    static $cache = null;
+    return $cache ??= safe(function () {
+        db()->exec(FAQ_PAGE_SQL);
+        $row = db_one('SELECT * FROM `FaqPage` LIMIT 1');
+        if ($row) {
+            return $row;
+        }
+        $id = db_insert('FaqPage', ['items' => json_encode(FAQS, JSON_UNESCAPED_UNICODE), 'updatedAt' => now_sql()]);
+        return db_one('SELECT * FROM `FaqPage` WHERE id = ?', [$id]);
+    }, []) ?: [];
+}
+
+/** Sitede gösterilen sorular (panelden düzenlenir); soru ya da cevabı boş satırlar atlanır. */
+function faqs(): array
+{
+    $row = faq_page();
+    $items = $row ? parse_list($row['items'] ?? null) : FAQS;
+    return array_values(array_filter(
+        $items,
+        fn ($f) => is_array($f) && trim((string) ($f['q'] ?? '')) !== '' && trim((string) ($f['a'] ?? '')) !== ''
+    ));
+}
+
+const FAQ_PAGE_SQL = "CREATE TABLE IF NOT EXISTS `FaqPage` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `items` mediumtext COLLATE utf8mb4_unicode_ci,
+  `updatedAt` datetime(3) NOT NULL,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci";
+
 const APPROACH_PAGE_SQL = "CREATE TABLE IF NOT EXISTS `ApproachPage` (
   `id` int NOT NULL AUTO_INCREMENT,
   `metaTitle` varchar(191) COLLATE utf8mb4_unicode_ci DEFAULT NULL,

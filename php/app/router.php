@@ -233,7 +233,7 @@ function send_llms(): void
         '## Sıkça sorulan sorular',
         ''
     );
-    foreach (FAQS as $f) {
+    foreach (faqs() as $f) {
         array_push($lines, '### ' . $f['q'], '', $f['a'], '');
     }
     array_push($lines, '## Yazılar', '');

@@ -159,7 +159,7 @@ $meta = page_meta([
       <a href="/faq" class="link-line mt-8">Tüm sorular <?= arrow_right() ?></a>
     </div>
     <div data-reveal class="border-t border-line">
-      <?php foreach (array_slice(FAQS, 0, 5) as $f) { faq_details($f); } ?>
+      <?php foreach (array_slice(faqs(), 0, 5) as $f) { faq_details($f); } ?>
     </div>
   </div>
 </section>

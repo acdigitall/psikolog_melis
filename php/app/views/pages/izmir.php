@@ -24,7 +24,7 @@ $districtGuides = [
 $dayTr = ['Monday' => 'Pazartesi', 'Friday' => 'Cuma', 'Saturday' => 'Cumartesi'];
 $allServices = services();
 $settings = contact_settings();
-$localFaqs = array_filter(FAQS, fn ($f) => preg_match('/İzmir|Randevu/u', $f['q']));
+$localFaqs = array_filter(faqs(), fn ($f) => preg_match('/İzmir|Randevu/u', $f['q']));
 
 page_hero([
     'image' => '/images/klinik-salon.jpg',

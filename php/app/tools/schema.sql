@@ -259,3 +259,10 @@ CREATE TABLE IF NOT EXISTS `PageBlock` (
   PRIMARY KEY (`id`),
   KEY `PageBlock_page_idx` (`page`, `sortOrder`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `FaqPage` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `items` mediumtext COLLATE utf8mb4_unicode_ci,
+  `updatedAt` datetime(3) NOT NULL,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

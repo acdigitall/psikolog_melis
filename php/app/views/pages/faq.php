@@ -4,11 +4,16 @@ $meta = page_meta([
     'description' => "İzmir'de psikoloğa gitmek, seans süresi ve sıklığı, online terapi, gizlilik ve ilk görüşme hakkında merak edilen soruların yanıtları.",
     'path' => '/faq',
 ]);
-echo json_ld(faq_schema(FAQS));
+$faqs = faqs();
+$header = page_header('faq');
+if ($faqs) {
+    echo json_ld(faq_schema($faqs));
+}
+// Başlık, açıklama ve görsel panelde S.S.S › "Sayfa Başlık & Açıklama" formundan gelir; boşsa varsayılan kullanılır.
 page_hero([
-    'image' => '/images/klinik-cay.jpg',
-    'title' => 'Sıkça sorulan sorular',
-    'description' => 'Terapiye başlamadan önce en çok merak edilenler. Yanıtını bulamadığınız bir soru olursa bana doğrudan yazabilirsiniz.',
+    'image' => ($header['image'] ?? null) ?: '/images/klinik-cay.jpg',
+    'title' => ($header['title'] ?? null) ?: 'Sıkça sorulan sorular',
+    'description' => ($header['description'] ?? null) ?: 'Terapiye başlamadan önce en çok merak edilenler. Yanıtını bulamadığınız bir soru olursa bana doğrudan yazabilirsiniz.',
     'crumbs' => [['label' => 'Sorular']],
 ]);
 ?>
@@ -19,7 +24,7 @@ page_hero([
       <a href="/contact" class="link-line mt-4">Bana yazın <?= arrow_right() ?></a>
     </div>
     <div class="border-t border-line">
-      <?php foreach (FAQS as $i => $f): ?>
+      <?php foreach ($faqs as $i => $f): ?>
         <details data-reveal class="group border-b border-line" <?= $i === 0 ? 'open' : '' ?>>
           <summary class="flex cursor-pointer list-none items-start justify-between gap-8 py-7 font-serif text-[clamp(1.3rem,1.15rem+0.5vw,1.6rem)] leading-snug text-forest">
             <?= e($f['q']) ?>

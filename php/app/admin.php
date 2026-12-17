@@ -175,6 +175,18 @@ function admin_singletons(): array
                 ['key' => 'policies', 'label' => 'İlkeler', 'type' => 'repeater', 'columns' => $titleDesc],
             ],
         ],
+        'faq' => [
+            'table' => 'FaqPage', 'title' => 'S.S.S', 'header' => 'faq', 'load' => fn () => faq_page() ?: null,
+            'fields' => [
+                ['section' => 'Sorular'],
+                ['key' => 'items', 'label' => 'Sorular (sitede bu sırayla görünür)', 'type' => 'repeater', 'stack' => true,
+                    'help' => 'İlk 5 soru ana sayfada da gösterilir. Soru ya da cevabı boş satırlar sitede gösterilmez.',
+                    'columns' => [
+                        ['key' => 'q', 'label' => 'Soru', 'placeholder' => 'ör. Seanslar ne kadar sürer?'],
+                        ['key' => 'a', 'label' => 'Cevap', 'type' => 'textarea', 'rows' => 4],
+                    ]],
+            ],
+        ],
         'approaches' => [
             // Ayrı sayfa değil: Hakkımda sayfasındaki "Yaklaşımlar" bölümünün içeriği.
             'table' => 'ApproachPage', 'title' => 'Hakkımda · Yaklaşımlar', 'load' => fn () => approaches_page(), 'menu' => '/admin/about',
@@ -1113,6 +1125,7 @@ function admin_shell(string $heading, string $activePath, callable $body, array 
         ['Terapi Süreci', '/admin/production', 'M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4'],
         ['Klinik & Seans Odaları', '/admin/gallery', 'M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z'],
         ['Hakkımda', '/admin/about', 'M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z'],
+        ['S.S.S', '/admin/faq', 'M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z'],
         ['Blog Yazıları', '/admin/blog', 'M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9.5a2 2 0 00-.586-1.414l-4.5-4.5A2 2 0 0012.586 3H12'],
         ['İletişim Ayarları', '/admin/contact', 'M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z'],
     ];
