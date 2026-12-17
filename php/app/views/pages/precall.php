@@ -23,10 +23,12 @@ $sent = isset($_GET['gonderildi']);
 $field = 'peer w-full border-0 border-b border-forest/25 bg-transparent px-0 pb-3 pt-2 text-[1.05rem] text-ink placeholder:text-ink/35 focus:border-forest focus:outline-none focus:ring-0 transition-colors';
 $label = 'block text-sm text-muted';
 
+// Başlık, açıklama ve görsel panelde İletişim Ayarları'nın altındaki formdan gelir; boşsa varsayılan kullanılır.
+$header = page_header('precall');
 page_hero([
-    'image' => '/images/klinik-cay.jpg',
-    'title' => 'Telefonda ön görüşme',
-    'description' => 'Terapiye başlamadan önce aklınızdaki soruları konuşmak için numaranızı bırakın; size uygun zamanda kısa bir görüşme için arayayım.',
+    'image' => ($header['image'] ?? null) ?: '/images/klinik-cay.jpg',
+    'title' => ($header['title'] ?? null) ?: 'Telefonda ön görüşme',
+    'description' => ($header['description'] ?? null) ?: 'Terapiye başlamadan önce aklınızdaki soruları konuşmak için numaranızı bırakın; size uygun zamanda kısa bir görüşme için arayayım.',
     'crumbs' => [['label' => 'Ön görüşme']],
 ]);
 ?>

@@ -27,10 +27,12 @@ $sent = isset($_GET['gonderildi']);
 $field = 'peer w-full border-0 border-b border-forest/25 bg-transparent px-0 pb-3 pt-2 text-[1.05rem] text-ink placeholder:text-ink/35 focus:border-forest focus:outline-none focus:ring-0 transition-colors';
 $label = 'block text-sm text-muted';
 
+// Başlık, açıklama ve görsel panelde İletişim Ayarları'nın altındaki formdan gelir; boşsa varsayılan kullanılır.
+$header = page_header('quote');
 page_hero([
-    'image' => '/images/klinik-oturma.jpg',
-    'title' => 'Randevu talebi',
-    'description' => 'Formu doldurun; size uygun gün ve saatleri konuşmak için en kısa sürede dönüş yapayım. Bilgileriniz gizli tutulur.',
+    'image' => ($header['image'] ?? null) ?: '/images/klinik-oturma.jpg',
+    'title' => ($header['title'] ?? null) ?: 'Randevu talebi',
+    'description' => ($header['description'] ?? null) ?: 'Formu doldurun; size uygun gün ve saatleri konuşmak için en kısa sürede dönüş yapayım. Bilgileriniz gizli tutulur.',
     'crumbs' => [['label' => 'Randevu']],
     'link' => ['lead' => 'Önce konuşmak mı istersiniz?', 'text' => 'Telefonda ön görüşme talep edin', 'href' => '/on-gorusme'],
 ]);

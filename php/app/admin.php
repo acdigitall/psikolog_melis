@@ -14,6 +14,15 @@ const ADMIN_MESSAGES = [
     'upload' => ['error', 'Görsel yüklenemedi. Yalnızca 8 MB’a kadar JPG, PNG, WEBP veya GIF yükleyebilirsiniz.'],
 ];
 
+/**
+ * Panelde kendi sayfası olmayan sitedeki sayfaların başlık formları: [form başlığı, gösterildiği panel sayfası, varsayılan başlık, varsayılan açıklama].
+ * Varsayılanlar sitedeki views/pages/*.php dosyalarıyla aynı olmalı.
+ */
+const EXTRA_PAGE_HEADERS = [
+    'quote' => ['Randevu talebi sayfası', '/admin/contact', 'Randevu talebi', 'Formu doldurun; size uygun gün ve saatleri konuşmak için en kısa sürede dönüş yapayım. Bilgileriniz gizli tutulur.'],
+    'precall' => ['Telefonda ön görüşme sayfası', '/admin/contact', 'Telefonda ön görüşme', 'Terapiye başlamadan önce aklınızdaki soruları konuşmak için numaranızı bırakın; size uygun zamanda kısa bir görüşme için arayayım.'],
+];
+
 const INPUT_CLASS = 'w-full bg-stone-50 border border-stone-200 px-4 py-3 text-stone-900 focus:outline-none focus:border-amber-700 rounded';
 const LABEL_CLASS = 'text-sm font-bold text-stone-900 uppercase tracking-wider block';
 const CARD_CLASS = 'bg-white p-6 md:p-8 rounded-lg shadow-sm border border-stone-200';
@@ -353,9 +362,10 @@ function admin_logout(): void
 function admin_save_header(string $id, array $resources, array $singletons): void
 {
     $allowed = array_filter(array_merge($resources, $singletons), fn ($r) => isset($r['header']));
-    if (!isset($allowed[$id])) {
+    if (!isset($allowed[$id]) && !isset(EXTRA_PAGE_HEADERS[$id])) {
         not_found();
     }
+    $back = EXTRA_PAGE_HEADERS[$id][1] ?? "/admin/$id";
     $title = normalize_text($_POST['title'] ?? '');
     $description = normalize_text($_POST['description'] ?? '');
     $image = normalize_text($_POST['image'] ?? '');
@@ -366,7 +376,7 @@ function admin_save_header(string $id, array $resources, array $singletons): voi
             'size' => $_FILES['upload']['size']['image'],
         ], false);
         if (isset($saved['error'])) {
-            redirect("/admin/$id?m=upload");
+            redirect("$back?m=upload");
         }
         $image = $saved['url'];
     }
@@ -376,10 +386,10 @@ function admin_save_header(string $id, array $resources, array $singletons): voi
             'INSERT INTO `PageHeader` (pageIdentifier, title, description, image, updatedAt) VALUES (?, ?, ?, ?, ?) ON DUPLICATE KEY UPDATE title = VALUES(title), description = VALUES(description), image = VALUES(image), updatedAt = VALUES(updatedAt)',
             [$id, $title, $description, $image !== '' ? $image : null, now_sql()]
         );
-        redirect("/admin/$id?m=saved");
+        redirect("$back?m=saved");
     } catch (PDOException $e) {
         error_log('[psikolog] ' . $e->getMessage());
-        redirect("/admin/$id?m=error");
+        redirect("$back?m=error");
     }
 }
 
@@ -493,6 +503,13 @@ function admin_singleton(string $name, array $config, string $method): void
                 . '<span class="shrink-0 text-sm font-bold text-stone-900">Yönet →</span></a>';
         }
         admin_form("/admin/$name", $fields, $row ?? [], $error);
+        foreach (EXTRA_PAGE_HEADERS as $headerId => [$heading, $panelPath]) {
+            if ($panelPath === "/admin/$name") {
+                echo '<div class="mt-12">';
+                page_header_form($headerId, $heading);
+                echo '</div>';
+            }
+        }
         if (isset($config['after'])) {
             echo '<div class="mt-12">';
             admin_table($config['after'], admin_resources()[$config['after']]);
@@ -720,12 +737,13 @@ function admin_form(string $action, array $fields, array $row, ?string $error): 
     echo '<div class="pt-4 border-t border-stone-100 flex justify-end"><button type="submit" class="' . SAVE_BUTTON . '">Kaydet</button></div></form>';
 }
 
-function page_header_form(string $id): void
+function page_header_form(string $id, string $heading = 'Sayfa Başlık & Açıklama Bilgileri'): void
 {
-    $header = page_header($id);
+    // Kaydı olmayan ek sayfalarda form, sitede görünen varsayılan başlık ve açıklamayla dolu gelir.
+    $header = page_header($id) ?? (isset(EXTRA_PAGE_HEADERS[$id]) ? ['title' => EXTRA_PAGE_HEADERS[$id][2], 'description' => EXTRA_PAGE_HEADERS[$id][3]] : null);
     ?>
     <section class="<?= CARD_CLASS ?> mb-12">
-      <h2 class="text-xl font-serif font-bold text-stone-900 mb-6 pb-2 border-b border-stone-100 uppercase">Sayfa Başlık &amp; Açıklama Bilgileri</h2>
+      <h2 class="text-xl font-serif font-bold text-stone-900 mb-6 pb-2 border-b border-stone-100 uppercase"><?= e($heading) ?></h2>
       <form method="post" action="/admin/page-header/<?= e($id) ?>" enctype="multipart/form-data" class="space-y-6">
         <?= csrf_field() ?>
         <div class="space-y-2">
