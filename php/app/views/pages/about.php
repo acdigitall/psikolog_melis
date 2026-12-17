@@ -6,7 +6,6 @@ foreach ([...DEFAULT_ABOUT, ...$raw] as $k => $v) {
 }
 $header = page_header('about');
 $highlights = parse_list($raw['brochureHighlights'] ?? null) ?: parse_list(DEFAULT_ABOUT['brochureHighlights']);
-$policies = parse_list($raw['policies'] ?? null) ?: parse_list(DEFAULT_ABOUT['policies']);
 $areas = split_csv($d['materials'] ?? '');
 
 // Yaklaşımlar (eskiden ayrı sayfaydı; içerik admin'de "Hakkımda › Yaklaşımlar"dan düzenlenir)
@@ -142,19 +141,5 @@ page_hero([
   <?php endif; ?>
 </section>
 
-<section class="border-t border-line">
-  <div class="mx-auto max-w-[1240px] px-6 py-16 md:py-24 lg:py-32 lg:px-10">
-    <h2 data-reveal class="h-section max-w-2xl"><?= e($d['policyTitle']) ?></h2>
-    <div class="mt-14 grid gap-5 md:grid-cols-3">
-      <?php foreach ($policies as $i => $p): ?>
-        <div data-reveal <?= delay($i * 90) ?> class="rounded-[1.75rem] p-8 <?= ['bg-sand', 'bg-mist', 'bg-sage-light/70'][$i % 3] ?>">
-          <h3 class="font-serif text-[1.5rem] leading-tight"><?= e($p['title'] ?? '') ?></h3>
-          <p class="mt-3 text-muted leading-relaxed"><?= e($p['desc'] ?? '') ?></p>
-        </div>
-      <?php endforeach; ?>
-    </div>
-    <a data-reveal href="/services" class="link-line mt-16">Çalışma alanlarım <?= arrow_right() ?></a>
-  </div>
-</section>
 <?php render_blocks('about'); ?>
 <?php cta_band(); ?>

@@ -170,9 +170,6 @@ function admin_singletons(): array
                 ['key' => 'brochureHighlights', 'label' => 'Eğitim listesi', 'type' => 'repeater', 'columns' => $titleDesc],
                 ['key' => 'materialsTitle', 'label' => 'Çalışma alanları başlığı'],
                 ['key' => 'materials', 'label' => 'Çalışma alanları (virgülle ayırın)', 'type' => 'textarea', 'rows' => 3],
-                ['section' => 'İlkeler'],
-                ['key' => 'policyTitle', 'label' => 'Başlık'],
-                ['key' => 'policies', 'label' => 'İlkeler', 'type' => 'repeater', 'columns' => $titleDesc],
             ],
         ],
         'approaches' => [
