@@ -46,14 +46,6 @@ page_hero([
         <p class="first-letter:float-left first-letter:mr-3 first-letter:mt-1 first-letter:font-serif first-letter:text-[4.4rem] first-letter:leading-[0.8] first-letter:text-forest"><?= e($d['storyDesc1']) ?></p>
         <p><?= e($d['storyDesc2']) ?></p>
       </div>
-      <div class="mt-16 grid gap-10 border-t border-line pt-10 sm:grid-cols-2">
-        <?php foreach ([[$d['visionTitle'], $d['visionText']], [$d['missionTitle'], $d['missionText']]] as $i => [$boxTitle, $boxText]): ?>
-          <div data-reveal <?= delay($i * 100) ?>>
-            <h3 class="font-serif text-[1.5rem] leading-tight"><?= e($boxTitle) ?></h3>
-            <p class="mt-3 text-[15px] text-muted leading-relaxed"><?= e($boxText) ?></p>
-          </div>
-        <?php endforeach; ?>
-      </div>
     </div>
   </div>
 </section>
