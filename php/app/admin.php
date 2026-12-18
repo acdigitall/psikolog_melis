@@ -201,17 +201,17 @@ function admin_singletons(): array
             'table' => 'ApproachPage', 'title' => 'Hakkımda · Yaklaşımlar', 'load' => fn () => approaches_page(), 'menu' => '/admin/about',
             'fields' => [
                 ['section' => 'Giriş'],
-                ['key' => 'introTitle', 'label' => 'Başlık', 'placeholder' => DEFAULT_APPROACHES['introTitle']],
+                ['key' => 'introTitle', 'label' => 'Başlık', 'help' => 'Başlığı ve metni boş bırakırsanız giriş gizlenir. Bu sayfadaki her şeyi boşaltırsanız bölümün tamamı gizlenir.'],
                 ['key' => 'introText', 'label' => 'Metin', 'type' => 'textarea', 'rows' => 5, 'help' => 'Boş satırla ya da Enter ile yeni paragraf başlatabilirsiniz.'],
                 ['section' => 'Yaklaşımlar'],
-                ['key' => 'items', 'label' => 'Yaklaşımlar (sitede bu sırayla görünür)', 'type' => 'repeater', 'stack' => true, 'columns' => [
+                ['key' => 'items', 'label' => 'Yaklaşımlar (sitede bu sırayla görünür; hepsini silerseniz liste gizlenir)', 'type' => 'repeater', 'stack' => true, 'columns' => [
                     ['key' => 'title', 'label' => 'Yaklaşımın adı', 'placeholder' => 'ör. Bilişsel Davranışçı Terapi (BDT)'],
                     ['key' => 'tagline', 'label' => 'Kısa özet (tek cümle)', 'placeholder' => 'ör. Düşünce, duygu ve davranış arasındaki bağı fark etmek'],
                     ['key' => 'desc', 'label' => 'Açıklama (Enter ile yeni paragraf)', 'type' => 'textarea', 'rows' => 5],
                     ['key' => 'fit', 'label' => 'Kimler için / hangi konularda', 'type' => 'textarea', 'rows' => 2],
                 ]],
                 ['section' => 'Yöntem seçimi bölümü'],
-                ['key' => 'closingTitle', 'label' => 'Başlık', 'placeholder' => DEFAULT_APPROACHES['closingTitle']],
+                ['key' => 'closingTitle', 'label' => 'Başlık', 'help' => 'Başlığı ve metni boş bırakırsanız bu kısım gizlenir.'],
                 ['key' => 'closingText', 'label' => 'Metin', 'type' => 'textarea', 'rows' => 5],
             ],
         ],

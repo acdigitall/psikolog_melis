@@ -24,12 +24,17 @@ $areasTitle = isset($raw['materialsTitle']) ? trim((string) $raw['materialsTitle
 
 // Yaklaşımlar (eskiden ayrı sayfaydı; içerik admin'de "Hakkımda › Yaklaşımlar"dan düzenlenir)
 $approachRaw = approaches_page();
+// Varsayılan yalnızca alan hiç kaydedilmemişse (NULL) kullanılır; panelde boşaltılan parça gizlenir.
 $ap = [];
 foreach (['introTitle', 'introText', 'closingTitle', 'closingText'] as $k) {
-    $value = $approachRaw[$k] ?? null;
-    $ap[$k] = is_string($value) && trim($value) !== '' ? $value : DEFAULT_APPROACHES[$k];
+    $ap[$k] = trim((string) ($approachRaw[$k] ?? DEFAULT_APPROACHES[$k]));
 }
-$approachItems = parse_list($approachRaw['items'] ?? null) ?: DEFAULT_APPROACHES['items'];
+$approachItems = array_values(array_filter(
+    isset($approachRaw['items']) ? parse_list($approachRaw['items']) : DEFAULT_APPROACHES['items'],
+    fn ($a) => is_array($a) && trim(($a['title'] ?? '') . ($a['tagline'] ?? '') . ($a['desc'] ?? '') . ($a['fit'] ?? '')) !== ''
+));
+$hasIntro = $ap['introTitle'] !== '' || $ap['introText'] !== '';
+$hasClosing = $ap['closingTitle'] !== '' || $ap['closingText'] !== '';
 $paragraphs = fn (string $text) => array_filter(array_map('trim', preg_split('/\n+/', $text) ?: []));
 
 $meta = page_meta([
@@ -80,10 +85,12 @@ if ($has('bridgeLabel') || $has('bridgeTitle') || $has('bridgeDesc1') || $has('b
 </section>
 <?php endif; ?>
 
+<?php if ($hasIntro || $approachItems || $hasClosing): ?>
 <div id="yaklasimlar" class="scroll-mt-24">
+<?php if ($hasIntro): ?>
 <section class="mx-auto max-w-[1240px] px-6 py-16 md:py-24 lg:px-10">
   <div class="grid gap-8 lg:grid-cols-[1fr_1.4fr] lg:gap-24">
-    <h2 data-reveal class="h-section"><?= e($ap['introTitle']) ?></h2>
+    <div data-reveal><?php if ($ap['introTitle'] !== ''): ?><h2 class="h-section"><?= e($ap['introTitle']) ?></h2><?php endif; ?></div>
     <div data-reveal <?= delay(80) ?> class="space-y-5">
       <?php foreach ($paragraphs($ap['introText']) as $p): ?>
         <p class="lead"><?= e($p) ?></p>
@@ -91,8 +98,10 @@ if ($has('bridgeLabel') || $has('bridgeTitle') || $has('bridgeDesc1') || $has('b
     </div>
   </div>
 </section>
+<?php endif; ?>
 
-<section class="mx-auto max-w-[1240px] px-6 pb-16 md:pb-24 lg:pb-28 lg:px-10">
+<?php if ($approachItems): ?>
+<section class="mx-auto max-w-[1240px] px-6 <?= $hasIntro ? 'pb-16 md:pb-24 lg:pb-28' : 'py-16 md:py-24' ?> lg:px-10">
   <ol class="border-t border-line">
     <?php foreach ($approachItems as $i => $item): ?>
       <li data-reveal class="grid gap-6 border-b border-line py-12 md:py-16 lg:grid-cols-[1fr_1.4fr] lg:gap-24">
@@ -120,10 +129,12 @@ if ($has('bridgeLabel') || $has('bridgeTitle') || $has('bridgeDesc1') || $has('b
     <?php endforeach; ?>
   </ol>
 </section>
+<?php endif; ?>
 
+<?php if ($hasClosing): ?>
 <section class="scene-adacayi border-y border-line">
   <div class="mx-auto grid max-w-[1240px] gap-8 px-6 py-16 md:py-24 lg:grid-cols-[1fr_1.4fr] lg:gap-24 lg:px-10">
-    <h2 data-reveal class="h-section"><?= e($ap['closingTitle']) ?></h2>
+    <div data-reveal><?php if ($ap['closingTitle'] !== ''): ?><h2 class="h-section"><?= e($ap['closingTitle']) ?></h2><?php endif; ?></div>
     <div data-reveal <?= delay(80) ?> class="space-y-5">
       <?php foreach ($paragraphs($ap['closingText']) as $p): ?>
         <p class="lead"><?= e($p) ?></p>
@@ -131,7 +142,9 @@ if ($has('bridgeLabel') || $has('bridgeTitle') || $has('bridgeDesc1') || $has('b
     </div>
   </div>
 </section>
+<?php endif; ?>
 </div>
+<?php endif; ?>
 
 <section class="mx-auto max-w-[1240px] px-6 py-16 md:py-24 lg:py-32 lg:px-10">
   <?php if ($has('brochureTitle') || $has('brochureDesc') || $highlights): ?>
