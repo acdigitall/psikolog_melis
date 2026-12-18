@@ -65,6 +65,8 @@ page_hero([
   </div>
 </section>
 
+<?php // Panelde bu bölümün bütün metinleri silinirse görsel tek başına kalmasın, bölüm gizlensin.
+if ($has('bridgeLabel') || $has('bridgeTitle') || $has('bridgeDesc1') || $has('bridgeDesc2')): ?>
 <section class="bg-forest text-paper">
   <div class="mx-auto grid max-w-[1240px] items-center gap-14 px-6 py-16 md:py-24 lg:py-32 lg:grid-cols-[1.1fr_1fr] lg:gap-24 lg:px-10">
     <div data-reveal>
@@ -76,6 +78,7 @@ page_hero([
     <div data-reveal="image" class="relative aspect-[4/5] overflow-hidden rounded-[1.25rem] bg-forest-dark"><?= img_fill($d['bridgeImg']) ?></div>
   </div>
 </section>
+<?php endif; ?>
 
 <div id="yaklasimlar" class="scroll-mt-24">
 <section class="mx-auto max-w-[1240px] px-6 py-16 md:py-24 lg:px-10">
