@@ -191,8 +191,8 @@ function send_llms(): void
         '## Temel bilgiler',
         '',
     ];
-    if (!empty($c['address'])) {
-        $lines[] = '- Adres: ' . $c['address'];
+    if (contact_address() !== '') {
+        $lines[] = '- Adres: ' . contact_address();
     }
     if (!empty($c['phone1'])) {
         $lines[] = '- Telefon: ' . $c['phone1'];

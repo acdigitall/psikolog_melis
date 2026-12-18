@@ -18,7 +18,7 @@ function contact_settings(): ?array
             return migrate_contact_extras($row);
         }
         $id = db_insert('ContactSettings', [
-            'address' => 'Kıbrıs Şehitleri Caddesi No: 00/0, Alsancak, 35220 Konak / İzmir',
+            'address' => 'Mimar Sinan Mah. Ali Çetinkaya Blv. No: 66 D:13 Kat:3 Havuz Apt. Konak/İzmir (Alsancak)',
             'phone1' => '+90 (555) 000 00 00',
             'phone2' => '+90 (555) 000 00 01',
             'email' => 'bilgi@psikolog.com',

@@ -16,7 +16,7 @@ const DEFAULT_DESCRIPTION = "İzmir Alsancak'ta uzman klinik psikolog: kaygı, p
 const DEFAULT_KEYWORDS = 'izmir psikolog, psikolog izmir, izmir klinik psikolog, alsancak psikolog, konak psikolog, karşıyaka psikolog, bornova psikolog, izmir çift terapisi, izmir emdr, izmir online terapi, izmir kaygı terapisi, izmir panik atak tedavisi, bilişsel davranışçı terapi izmir, şema terapi izmir';
 
 const DEFAULT_ADDRESS = [
-    'street' => 'Kıbrıs Şehitleri Caddesi No: 00/0',
+    'street' => 'Mimar Sinan Mah. Ali Çetinkaya Blv. No: 66 D:13 Kat:3 Havuz Apt.',
     'neighborhood' => NEIGHBORHOOD,
     'district' => DISTRICT,
     'city' => CITY,
@@ -24,8 +24,8 @@ const DEFAULT_ADDRESS = [
     'country' => 'TR',
 ];
 
-/** Klinik konumu (Alsancak). Gerçek adresin koordinatıyla değiştirin. */
-const GEO = ['lat' => 38.4371, 'lng' => 27.1428];
+/** Klinik konumu: Ali Çetinkaya Blv., Mimar Sinan Mah. (cadde düzeyinde). Binanın tam koordinatı alınınca güncelleyin. */
+const GEO = ['lat' => 38.4331, 'lng' => 27.1488];
 
 const IZMIR_DISTRICTS = ['Konak', 'Alsancak', 'Karşıyaka', 'Bornova', 'Bayraklı', 'Buca', 'Karabağlar', 'Balçova', 'Narlıdere', 'Gaziemir', 'Çiğli', 'Güzelbahçe', 'Urla'];
 
@@ -78,11 +78,19 @@ function page_meta(array $o): array
     ];
 }
 
+/** Paneldeki adres tek satır halinde; girilmemişse boş. */
+function contact_address(): string
+{
+    return trim((string) preg_replace('/\s+/u', ' ', (string) (contact_settings()['address'] ?? '')));
+}
+
 function postal_address(): array
 {
+    // İlçe/il ayrı alanlarda verildiği için sondaki "Konak/İzmir (Alsancak)" kısmı çıkarılır.
+    $street = trim((string) preg_replace('#[\s,]*(?:\d{5}\s+)?Konak\s*/\s*İzmir.*$#u', '', contact_address()));
     return [
         '@type' => 'PostalAddress',
-        'streetAddress' => DEFAULT_ADDRESS['street'] . ', ' . DEFAULT_ADDRESS['neighborhood'],
+        'streetAddress' => $street !== '' ? $street : DEFAULT_ADDRESS['street'],
         'addressLocality' => DEFAULT_ADDRESS['district'],
         'addressRegion' => DEFAULT_ADDRESS['city'],
         'postalCode' => DEFAULT_ADDRESS['postalCode'],
@@ -125,7 +133,7 @@ function site_graph(?array $settings): array
                 ...(!empty($settings['email']) ? ['email' => $settings['email']] : []),
                 'address' => postal_address(),
                 'geo' => ['@type' => 'GeoCoordinates', 'latitude' => GEO['lat'], 'longitude' => GEO['lng']],
-                'hasMap' => 'https://www.google.com/maps/search/?api=1&query=' . GEO['lat'] . ',' . GEO['lng'],
+                'hasMap' => 'https://www.google.com/maps/search/?api=1&query=' . rawurlencode(contact_address() ?: DEFAULT_ADDRESS['street'] . ' ' . DISTRICT . '/' . CITY),
                 'openingHoursSpecification' => array_map(fn ($h) => [
                     '@type' => 'OpeningHoursSpecification',
                     'dayOfWeek' => $h['days'],
