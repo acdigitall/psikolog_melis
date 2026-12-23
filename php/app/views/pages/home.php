@@ -61,10 +61,10 @@ $meta = page_meta([
 <section class="mx-auto max-w-[1240px] px-6 pt-16 md:pt-24 lg:pt-28 lg:px-10">
   <div data-reveal class="flex flex-col gap-8 rounded-[1.75rem] bg-forest px-6 py-10 text-paper sm:px-10 sm:py-12 md:flex-row md:items-center md:justify-between md:px-14">
     <div class="max-w-xl">
-      <h2 class="font-serif text-[clamp(1.7rem,1.3rem+1.2vw,2.4rem)] leading-tight !text-paper">Bu yolu tek başınıza yürümek zorunda değilsiniz.</h2>
-      <p class="mt-3 text-paper/75">Kısa bir ön görüşmeyle sorularınızı yanıtlayalım, size uygun desteği birlikte belirleyelim.</p>
+      <h2 class="font-serif text-[clamp(1.7rem,1.3rem+1.2vw,2.4rem)] leading-tight !text-paper"><?= e($hero('bandTitle', DEFAULT_BAND['title'])) ?></h2>
+      <p class="mt-3 text-paper/75"><?= e($hero('bandDesc', DEFAULT_BAND['desc'])) ?></p>
     </div>
-    <a href="/on-gorusme" class="btn-light shrink-0">Telefonda ön görüşme talep et <?= arrow_right() ?></a>
+    <a href="<?= e($hero('bandBtnLink', DEFAULT_BAND['btnLink'])) ?>" class="btn-light shrink-0"><?= e($hero('bandBtnText', DEFAULT_BAND['btnText'])) ?> <?= arrow_right() ?></a>
   </div>
 </section>
 
@@ -105,7 +105,6 @@ $meta = page_meta([
             </div>
           <?php endforeach; ?>
         </dl>
-        <blockquote class="mt-10 border-l-2 border-olive pl-6 font-serif text-[1.45rem] italic leading-snug text-forest">“Değişim, kendimize yargıyla değil merakla bakmaya başladığımızda mümkün olur.”</blockquote>
       </div>
     </div>
   </div>
@@ -135,7 +134,7 @@ $meta = page_meta([
   <div class="mx-auto max-w-[1240px] px-6 py-16 md:py-24 lg:py-28 lg:px-10">
     <div data-reveal class="mb-12 max-w-2xl">
       <h2 class="h-section">Terapi nasıl ilerler?</h2>
-      <p class="lead mt-5">Her adımı birlikte ve sizin temponuzda atıyoruz.</p>
+      <p class="lead mt-5">Psikoterapi sürecine yakından bakın</p>
     </div>
     <ol class="grid gap-10 md:grid-cols-2 lg:grid-cols-4 lg:gap-8">
       <?php foreach ($steps as $i => $step): ?>

@@ -138,7 +138,7 @@ function home_page(): ?array
             $id = db_insert('HomePage', [...DEFAULT_HOME, 'updatedAt' => now_sql()]);
             $row = db_one('SELECT * FROM `HomePage` WHERE id = ?', [$id]);
         }
-        if (!array_key_exists('heroNote', $row)) {
+        if (!array_key_exists('bandTitle', $row)) {
             migrate_home_hero((int) $row['id'], !array_key_exists('heroTitle', $row));
             $row = db_one('SELECT * FROM `HomePage` WHERE id = ?', [$row['id']]);
         }
@@ -149,6 +149,7 @@ function home_page(): ?array
 /**
  * Açılış bölümü eskiden "Açılış Slaytları"ndaki ilk slayttan okunuyordu.
  * Alanları Ana Sayfa ayarlarına ekler ve ilk slaytın içeriğini bir kez aktarır (Slide tablosuna dokunmaz).
+ * Sonradan eklenen ön görüşme kutusu (band*) sütunları da burada eklenir.
  */
 function migrate_home_hero(int $homeId, bool $copySlide): void
 {
@@ -166,6 +167,10 @@ function migrate_home_hero(int $homeId, bool $copySlide): void
         'heroNoteLinkText' => 'VARCHAR(191) NULL',
         'heroNoteLink' => 'VARCHAR(191) NULL',
         'heroNote' => 'VARCHAR(191) NULL',
+        'bandTitle' => 'VARCHAR(191) NULL',
+        'bandDesc' => 'TEXT NULL',
+        'bandBtnText' => 'VARCHAR(191) NULL',
+        'bandBtnLink' => 'VARCHAR(191) NULL',
     ];
     foreach ($columns as $name => $type) {
         if (!in_array($name, $have, true)) {
@@ -279,6 +284,11 @@ function production_info(): ?array
         // Alt bilgi kutuları eskiden koddaydı: sütunu ekler ve o metinleri bir kez aktarır.
         if (!array_key_exists('facts', $row)) {
             db()->exec('ALTER TABLE `ProductionInfo` ADD COLUMN `facts` TEXT NULL');
+        }
+        // Adımların yanındaki görsel eskiden koddaydı; boşken varsayılan görsel gösterilir.
+        if (!array_key_exists('stepsImg', $row)) {
+            db()->exec('ALTER TABLE `ProductionInfo` ADD COLUMN `stepsImg` VARCHAR(191) NULL');
+            $row['stepsImg'] = null;
         }
         if (($row['facts'] ?? null) === null) {
             db_run('UPDATE `ProductionInfo` SET `facts` = ? WHERE id = ?', [json_encode(DEFAULT_PRODUCTION_FACTS, JSON_UNESCAPED_UNICODE), $row['id']]);

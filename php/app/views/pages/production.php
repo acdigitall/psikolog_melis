@@ -24,7 +24,7 @@ $facts = array_values(array_filter(
 <section class="mx-auto max-w-[1240px] px-6 py-16 md:py-24 lg:py-32 lg:px-10">
   <div class="grid gap-16 lg:grid-cols-[1fr_1.4fr] lg:gap-24">
     <div class="lg:sticky lg:top-28 lg:self-start">
-      <div data-reveal="image" class="arch relative aspect-[4/5] max-w-[440px] bg-sage-light"><?= img_fill('/images/hero-orman-yolu.jpg', '', '', true) ?></div>
+      <div data-reveal="image" class="arch relative aspect-[4/5] max-w-[440px] bg-sage-light"><?= img_fill(($info['stepsImg'] ?? '') ?: '/images/hero-orman-yolu.jpg', '', '', true) ?></div>
     </div>
     <ol class="border-t border-line">
       <?php foreach ($steps as $i => $step): ?>

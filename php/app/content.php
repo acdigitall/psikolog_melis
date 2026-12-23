@@ -212,6 +212,14 @@ const DEFAULT_HERO = [
     'note' => "yüz yüze · Türkiye'nin her yerinden online",
 ];
 
+/** Ana sayfadaki yeşil ön görüşme kutusu; panelde alan boş bırakılırsa bu metinler gösterilir. */
+const DEFAULT_BAND = [
+    'title' => 'Bu yolu tek başınıza yürümek zorunda değilsiniz.',
+    'desc' => 'Kısa bir ön görüşmeyle sorularınızı yanıtlayalım, size uygun desteği birlikte belirleyelim.',
+    'btnText' => 'Telefonda ön görüşme talep et',
+    'btnLink' => '/on-gorusme',
+];
+
 const DEFAULT_HOME = [
     'metaTitle' => 'Melis Sağlam Güleç | Bireysel, Çift ve Online Terapi',
     'metaDesc' => 'Kaygı, depresyon, ilişki sorunları ve kişisel gelişim alanlarında bilimsel ekoller ile profesyonel psikolojik danışmanlık.',

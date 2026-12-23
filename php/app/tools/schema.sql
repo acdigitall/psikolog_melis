@@ -135,6 +135,10 @@ CREATE TABLE IF NOT EXISTS `HomePage` (
   `heroNoteLinkText` varchar(191) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `heroNoteLink` varchar(191) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `heroNote` varchar(191) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `bandTitle` varchar(191) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `bandDesc` text COLLATE utf8mb4_unicode_ci,
+  `bandBtnText` varchar(191) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `bandBtnLink` varchar(191) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -178,6 +182,7 @@ CREATE TABLE IF NOT EXISTS `ProductionInfo` (
   `metaDesc` text COLLATE utf8mb4_unicode_ci,
   `metaKeys` text COLLATE utf8mb4_unicode_ci,
   `facts` text COLLATE utf8mb4_unicode_ci,
+  `stepsImg` varchar(191) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `updatedAt` datetime(3) NOT NULL,
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
