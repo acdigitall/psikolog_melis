@@ -112,7 +112,7 @@ echo json_ld([
             <?php foreach ($local['paragraphs'] as $p): ?><p><?= e($p) ?></p><?php endforeach; ?>
           </div>
           <div class="mt-6 flex flex-wrap gap-x-8 gap-y-3">
-            <a href="/izmir-psikolog" class="link-line">Klinik konumu ve ulaşım <?= arrow_right() ?></a>
+            <a href="/contact" class="link-line">Klinik konumu ve ulaşım <?= arrow_right() ?></a>
             <?php if ($service['slug'] !== 'online-terapi'): ?>
               <a href="/services/online-terapi" class="link-line">Online terapi <?= arrow_right() ?></a>
             <?php endif; ?>

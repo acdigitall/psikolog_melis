@@ -208,7 +208,7 @@ const DEFAULT_HERO = [
     'btn2Text' => 'Telefonda ön görüşme talep et',
     'btn2Link' => '/on-gorusme',
     'noteLinkText' => "İzmir Alsancak'taki klinikte",
-    'noteLink' => '/izmir-psikolog',
+    'noteLink' => '/contact',
     'note' => "yüz yüze · Türkiye'nin her yerinden online",
 ];
 

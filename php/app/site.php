@@ -29,9 +29,10 @@ const GEO = ['lat' => 38.4331, 'lng' => 27.1488];
 
 const IZMIR_DISTRICTS = ['Konak', 'Alsancak', 'Karşıyaka', 'Bornova', 'Bayraklı', 'Buca', 'Karabağlar', 'Balçova', 'Narlıdere', 'Gaziemir', 'Çiğli', 'Güzelbahçe', 'Urla'];
 
-const OPENING_HOURS = [
-    ['days' => ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'], 'opens' => '10:00', 'closes' => '20:00'],
-    ['days' => ['Saturday'], 'opens' => '10:00', 'closes' => '16:00'],
+/** Paneldeki gün adları (küçük harf) → schema.org günleri. */
+const TR_WEEKDAYS = [
+    'pazartesi' => 'Monday', 'salı' => 'Tuesday', 'çarşamba' => 'Wednesday', 'perşembe' => 'Thursday',
+    'cuma' => 'Friday', 'cumartesi' => 'Saturday', 'pazar' => 'Sunday',
 ];
 
 const KNOWS_ABOUT = ['Psikoterapi', 'Bilişsel Davranışçı Terapi (BDT)', 'Şema Terapi', 'EMDR', 'Kaygı bozukluğu', 'Panik atak', 'Depresyon', 'Travma', 'Çift terapisi', 'Yas danışmanlığı', 'Online terapi'];
@@ -134,12 +135,7 @@ function site_graph(?array $settings): array
                 'address' => postal_address(),
                 'geo' => ['@type' => 'GeoCoordinates', 'latitude' => GEO['lat'], 'longitude' => GEO['lng']],
                 'hasMap' => 'https://www.google.com/maps/search/?api=1&query=' . rawurlencode(contact_address() ?: DEFAULT_ADDRESS['street'] . ' ' . DISTRICT . '/' . CITY),
-                'openingHoursSpecification' => array_map(fn ($h) => [
-                    '@type' => 'OpeningHoursSpecification',
-                    'dayOfWeek' => $h['days'],
-                    'opens' => $h['opens'],
-                    'closes' => $h['closes'],
-                ], OPENING_HOURS),
+                ...(($hours = opening_hours_schema($settings)) ? ['openingHoursSpecification' => $hours] : []),
                 'medicalSpecialty' => 'Psychiatric',
                 'areaServed' => [
                     ['@type' => 'City', 'name' => CITY],
@@ -166,6 +162,51 @@ function site_graph(?array $settings): array
             ],
         ],
     ];
+}
+
+/**
+ * Paneldeki "Çalışma saatleri" satırlarından klinik saatlerini üretir.
+ * "Hafta içi", "Hafta sonu", gün adları ve "Pazartesi–Cuma" gibi aralıklar anlaşılır;
+ * "Kapalı", "Online" ya da çözülemeyen satırlar atlanır (yanlış saat yazmaktansa hiç yazmamak daha iyi).
+ */
+function opening_hours_schema(?array $settings): array
+{
+    $out = [];
+    foreach (contact_hours($settings) as $row) {
+        $days = parse_tr_days((string) ($row['label'] ?? ''));
+        $ok = preg_match('/(\d{1,2})[:.](\d{2})\s*[-–—]\s*(\d{1,2})[:.](\d{2})/u', (string) ($row['value'] ?? ''), $m);
+        if (!$days || !$ok) {
+            continue;
+        }
+        $out[] = [
+            '@type' => 'OpeningHoursSpecification',
+            'dayOfWeek' => $days,
+            'opens' => sprintf('%02d:%02d', $m[1], $m[2]),
+            'closes' => sprintf('%02d:%02d', $m[3], $m[4]),
+        ];
+    }
+    return $out;
+}
+
+/** "Hafta içi" → Pazartesi–Cuma; "Cumartesi" → Saturday; "Pazartesi - Perşembe" → aradaki tüm günler. */
+function parse_tr_days(string $label): array
+{
+    $text = mb_strtolower(str_replace(['İ', 'I'], ['i', 'ı'], trim($label)));
+    $all = array_values(TR_WEEKDAYS);
+    if (str_contains($text, 'hafta içi')) {
+        return array_slice($all, 0, 5);
+    }
+    if (str_contains($text, 'hafta sonu')) {
+        return array_slice($all, 5, 2);
+    }
+    $words = preg_split('/[^\p{L}]+/u', $text, -1, PREG_SPLIT_NO_EMPTY) ?: [];
+    $found = array_values(array_filter(array_map(fn ($w) => TR_WEEKDAYS[$w] ?? null, $words)));
+    if (count($found) === 2 && preg_match('/[-–—]/u', $text)) {
+        $from = array_search($found[0], $all, true);
+        $to = array_search($found[1], $all, true);
+        return $from <= $to ? array_slice($all, $from, $to - $from + 1) : $found;
+    }
+    return array_values(array_unique($found));
 }
 
 function breadcrumb_schema(array $items): array

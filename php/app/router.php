@@ -75,11 +75,15 @@ function route_request(): void
         '/contact' => 'contact',
         '/quote' => 'quote',
         '/on-gorusme' => 'precall',
-        '/izmir-psikolog' => 'izmir',
         '/kvkk' => 'kvkk',
         '/privacy' => 'privacy',
         '/terms' => 'terms',
     ];
+
+    // Ayrı konum sayfası kaldırıldı; adres ve ulaşım bilgisi İletişim sayfasında.
+    if ($path === '/izmir-psikolog' || $path === '/alsancak-psikolog') {
+        redirect('/contact', 301);
+    }
 
     // Yaklaşımlar ayrı sayfa değil; içerik Hakkımda sayfasına taşındı.
     if ($path === '/yaklasimlar') {
@@ -154,7 +158,7 @@ function send_sitemap(): void
     header('Content-Type: application/xml; charset=utf-8');
     $now = gmdate('Y-m-d\TH:i:s\Z');
     $routes = [
-        ['', 'weekly', '1.0'], ['/izmir-psikolog', 'monthly', '0.9'], ['/about', 'monthly', '0.8'],
+        ['', 'weekly', '1.0'], ['/about', 'monthly', '0.8'],
         ['/services', 'weekly', '0.9'], ['/blog', 'daily', '0.8'], ['/contact', 'monthly', '0.7'],
         ['/faq', 'monthly', '0.6'], ['/gallery', 'weekly', '0.6'], ['/quote', 'monthly', '0.6'], ['/on-gorusme', 'monthly', '0.6'],
         ['/production', 'monthly', '0.6'], ['/kvkk', 'yearly', '0.4'], ['/privacy', 'yearly', '0.4'], ['/terms', 'yearly', '0.4'],
@@ -224,11 +228,10 @@ function send_llms(): void
         '',
         '## Önemli sayfalar',
         '',
-        "- [İzmir psikolog · konum ve ulaşım]($url/izmir-psikolog)",
         "- [Hakkımda]($url/about)",
         "- [Terapi süreci]($url/production)",
         "- [Sıkça sorulan sorular]($url/faq)",
-        "- [İletişim]($url/contact)",
+        "- [İletişim, adres ve ulaşım]($url/contact)",
         '',
         '## Sıkça sorulan sorular',
         ''

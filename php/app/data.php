@@ -466,11 +466,121 @@ function save_upload(array $file, bool $allowPdf): array
     if (!is_dir(UPLOAD_DIR)) {
         @mkdir(UPLOAD_DIR, 0755, true);
     }
-    $name = (int) (microtime(true) * 1000) . '_' . bin2hex(random_bytes(6)) . '.' . $kind;
+    $base = (int) (microtime(true) * 1000) . '_' . bin2hex(random_bytes(6));
+    $optimized = $kind === 'pdf' ? null : optimize_image($file['tmp_name'], $kind, (int) $file['size']);
+    if ($optimized !== null) {
+        $name = $base . '.' . $optimized['ext'];
+        if (@file_put_contents(UPLOAD_DIR . '/' . $name, $optimized['bytes']) === false) {
+            return ['error' => 'Sunucuda uploads klasörüne yazma izni yok (CHMOD 755 gerekli).'];
+        }
+        return ['url' => '/uploads/' . $name];
+    }
+    $name = $base . '.' . $kind;
     if (!@move_uploaded_file($file['tmp_name'], UPLOAD_DIR . '/' . $name)) {
         return ['error' => 'Sunucuda uploads klasörüne yazma izni yok (CHMOD 755 gerekli).'];
     }
     return ['url' => '/uploads/' . $name];
+}
+
+const IMAGE_MAX_SIDE = 2000;
+
+/**
+ * Yüklenen görseli sayfa hızı için küçültür ve sıkıştırır: uzun kenar en fazla 2000 px,
+ * saydamlığı olmayanlar JPEG, saydam olanlar WebP. GIF (animasyon) dokunulmadan kalır.
+ * Sonuç orijinalden küçük değilse ya da sunucu bunu yapamıyorsa null döner; o zaman orijinal kaydedilir.
+ *
+ * @return array{bytes: string, ext: string}|null
+ */
+function optimize_image(string $path, string $kind, int $originalSize): ?array
+{
+    if (!in_array($kind, ['jpg', 'png', 'webp'], true) || !extension_loaded('gd')) {
+        return null;
+    }
+    // EXIF okunamazsa yeniden kodlanan telefon fotoğrafı yan dönebilir; orijinali bırak.
+    if ($kind === 'jpg' && !function_exists('exif_read_data')) {
+        return null;
+    }
+    $info = @getimagesize($path);
+    if (!$info || $info[0] < 1 || $info[1] < 1 || $info[0] * $info[1] > 30_000_000) {
+        return null;
+    }
+    @ini_set('memory_limit', '256M');
+
+    try {
+        $img = match ($kind) {
+            'jpg' => @imagecreatefromjpeg($path),
+            'png' => @imagecreatefrompng($path),
+            'webp' => function_exists('imagecreatefromwebp') ? @imagecreatefromwebp($path) : false,
+        };
+        if (!$img) {
+            return null;
+        }
+        if (!imageistruecolor($img)) {
+            imagepalettetotruecolor($img);
+        }
+
+        if ($kind === 'jpg') {
+            $orientation = (int) ((@exif_read_data($path)['Orientation'] ?? 1));
+            $img = match ($orientation) {
+                3 => imagerotate($img, 180, 0),
+                6 => imagerotate($img, -90, 0),
+                8 => imagerotate($img, 90, 0),
+                default => $img,
+            } ?: $img;
+        }
+
+        $w = imagesx($img);
+        $h = imagesy($img);
+        $scale = min(1, IMAGE_MAX_SIDE / max($w, $h));
+        if ($scale < 1) {
+            $nw = max(1, (int) round($w * $scale));
+            $nh = max(1, (int) round($h * $scale));
+            $resized = imagecreatetruecolor($nw, $nh);
+            imagealphablending($resized, false);
+            imagesavealpha($resized, true);
+            imagecopyresampled($resized, $img, 0, 0, 0, 0, $nw, $nh, $w, $h);
+            $img = $resized;
+            [$w, $h] = [$nw, $nh];
+        }
+
+        $transparent = $kind !== 'jpg' && image_has_transparency($img, $w, $h);
+        $buffering = ob_start();
+        if ($transparent) {
+            imagesavealpha($img, true);
+            $ok = function_exists('imagewebp') ? imagewebp($img, null, 85) : imagepng($img, null, 9);
+            $ext = function_exists('imagewebp') ? 'webp' : 'png';
+        } else {
+            imageinterlace($img, true);
+            $ok = imagejpeg($img, null, 82);
+            $ext = 'jpg';
+        }
+        $bytes = (string) ob_get_clean();
+        $buffering = false;
+    } catch (Throwable $e) {
+        if (!empty($buffering)) {
+            ob_end_clean();
+        }
+        error_log('[psikolog] görsel sıkıştırılamadı: ' . $e->getMessage());
+        return null;
+    }
+
+    if (!$ok || $bytes === '' || strlen($bytes) >= $originalSize) {
+        return null;
+    }
+    return ['bytes' => $bytes, 'ext' => $ext];
+}
+
+/** Görselde gerçekten saydam (alfa > 0) bir piksel var mı; ilk bulduğunda durur. */
+function image_has_transparency(GdImage $img, int $w, int $h): bool
+{
+    for ($y = 0; $y < $h; $y++) {
+        for ($x = 0; $x < $w; $x++) {
+            if ((imagecolorat($img, $x, $y) >> 24) & 0x7F) {
+                return true;
+            }
+        }
+    }
+    return false;
 }
 
 /** Yüklenen dosyaları klasör dışına çıkılamayacak biçimde sunar. */

@@ -42,7 +42,7 @@ page_hero([
         }
         $transport = trim((string) ($settings['transport'] ?? ''));
         if ($transport !== '') {
-            $row('Ulaşım', '<span class="block text-[1.1rem] leading-relaxed font-sans text-ink/75">' . nl2br(e($transport)) . ' <a href="/izmir-psikolog" class="text-forest underline decoration-line underline-offset-4 hover:text-olive">Ulaşım ve hizmet bölgeleri</a></span>');
+            $row('Ulaşım', '<span class="block text-[1.1rem] leading-relaxed font-sans text-ink/75">' . nl2br(e($transport)) . '</span>');
         }
         foreach ($phones as $p) {
             $row((string) ($p['label'] ?? 'Telefon'), '<a href="' . e(tel_href($p['value'] ?? '')) . '" class="hover:text-olive transition-colors">' . e($p['value'] ?? '') . '</a>');
