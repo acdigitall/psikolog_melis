@@ -268,7 +268,7 @@ function article_schema(array $p): array
         'description' => $p['excerpt'],
         ...(!empty($p['image']) ? ['image' => [abs_url($p['image'])]] : []),
         'datePublished' => iso_date($p['createdAt']),
-        'dateModified' => iso_date($p['createdAt']),
+        'dateModified' => iso_date(modified_at($p)),
         'inLanguage' => 'tr-TR',
         ...(!empty($p['category']) ? ['articleSection' => $p['category']] : []),
         'author' => ['@id' => person_id()],

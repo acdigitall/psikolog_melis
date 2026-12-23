@@ -156,25 +156,44 @@ function send_robots(): void
 function send_sitemap(): void
 {
     header('Content-Type: application/xml; charset=utf-8');
-    $now = gmdate('Y-m-d\TH:i:s\Z');
+    $posts = published_posts();
+    $services = services();
+    // Son güncelleme tarihi, sayfanın içeriğinin geldiği kayıtlardan hesaplanır.
+    // Tarihi bilinmeyen sayfalara (form ve yasal metinler) tarih yazılmaz.
+    $latest = fn (array $rows) => array_map('modified_at', $rows);
+    $postDates = $latest($posts);
+    $serviceDates = $latest($services);
     $routes = [
-        ['', 'weekly', '1.0'], ['/about', 'monthly', '0.8'],
-        ['/services', 'weekly', '0.9'], ['/blog', 'daily', '0.8'], ['/contact', 'monthly', '0.7'],
-        ['/faq', 'monthly', '0.6'], ['/gallery', 'weekly', '0.6'], ['/quote', 'monthly', '0.6'], ['/on-gorusme', 'monthly', '0.6'],
-        ['/production', 'monthly', '0.6'], ['/kvkk', 'yearly', '0.4'], ['/privacy', 'yearly', '0.4'], ['/terms', 'yearly', '0.4'],
+        ['', [modified_at(home_page()), ...$postDates, ...$serviceDates], 'weekly', '1.0'],
+        ['/about', [modified_at(about_page()), modified_at(approaches_page()), ...$latest(page_blocks('about'))], 'monthly', '0.8'],
+        ['/services', $serviceDates, 'weekly', '0.9'],
+        ['/blog', $postDates, 'daily', '0.8'],
+        ['/contact', [modified_at(contact_settings())], 'monthly', '0.7'],
+        ['/faq', [modified_at(faq_page())], 'monthly', '0.6'],
+        ['/gallery', $latest(gallery_items()), 'weekly', '0.6'],
+        ['/quote', [], 'monthly', '0.6'],
+        ['/on-gorusme', [], 'monthly', '0.6'],
+        ['/production', [modified_at(production_info()), ...$latest(production_steps())], 'monthly', '0.6'],
+        ['/kvkk', [], 'yearly', '0.4'],
+        ['/privacy', [], 'yearly', '0.4'],
+        ['/terms', [], 'yearly', '0.4'],
     ];
     $base = site_url();
-    $entry = fn ($loc, $mod, $freq, $prio) => '<url><loc>' . e($loc) . "</loc><lastmod>$mod</lastmod><changefreq>$freq</changefreq><priority>$prio</priority></url>\n";
+    $entry = function (string $loc, array $dates, string $freq, string $prio): string {
+        $dates = array_filter($dates);
+        $mod = $dates ? '<lastmod>' . gmdate('Y-m-d\\TH:i:s\\Z', max(array_map(fn ($d) => parse_date($d)->getTimestamp(), $dates))) . '</lastmod>' : '';
+        return '<url><loc>' . e($loc) . "</loc>$mod<changefreq>$freq</changefreq><priority>$prio</priority></url>\n";
+    };
 
     echo '<?xml version="1.0" encoding="UTF-8"?>' . "\n" . '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "\n";
-    foreach ($routes as [$path, $freq, $prio]) {
-        echo $entry($base . $path, $now, $freq, $prio);
+    foreach ($routes as [$path, $dates, $freq, $prio]) {
+        echo $entry($base . $path, $dates, $freq, $prio);
     }
-    foreach (services() as $s) {
-        echo $entry("$base/services/{$s['slug']}", iso_date($s['createdAt']), 'monthly', '0.8');
+    foreach ($services as $s) {
+        echo $entry("$base/services/{$s['slug']}", [modified_at($s)], 'monthly', '0.8');
     }
-    foreach (published_posts() as $p) {
-        echo $entry("$base/blog/{$p['slug']}", iso_date($p['createdAt']), 'monthly', '0.6');
+    foreach ($posts as $p) {
+        echo $entry("$base/blog/{$p['slug']}", [modified_at($p)], 'monthly', '0.6');
     }
     echo '</urlset>';
 }

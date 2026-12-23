@@ -43,7 +43,7 @@ function admin_resources(): array
 {
     return [
         'services' => [
-            'table' => 'Service', 'title' => 'Çalışma Alanları', 'add' => '+ Yeni çalışma alanı ekle', 'orderBy' => 'id ASC', 'header' => 'services',
+            'table' => 'Service', 'title' => 'Çalışma Alanları', 'touch' => true, 'add' => '+ Yeni çalışma alanı ekle', 'orderBy' => 'id ASC', 'header' => 'services',
             'confirm' => 'Bu çalışma alanını silmek istediğinize emin misiniz?', 'duplicate' => 'Bu URL (slug) zaten kullanımda. Lütfen başka bir URL belirleyin.',
             'columns' => [['img', 'Görsel', 'image'], ['title', 'Çalışma alanı', 'text'], ['slug', 'Adres', 'text'], ['isFeatured', 'Öne çıkan', 'bool']],
             'fields' => [
@@ -64,7 +64,7 @@ function admin_resources(): array
             },
         ],
         'blog' => [
-            'table' => 'BlogPost', 'title' => 'Blog Yazıları', 'add' => '+ Yeni yazı ekle', 'orderBy' => 'createdAt DESC', 'header' => 'blog',
+            'table' => 'BlogPost', 'title' => 'Blog Yazıları', 'touch' => true, 'add' => '+ Yeni yazı ekle', 'orderBy' => 'createdAt DESC', 'header' => 'blog',
             'confirm' => 'Bu yazıyı silmek istediğinize emin misiniz?',
             'columns' => [['image', 'Görsel', 'image'], ['title', 'Başlık', 'text'], ['category', 'Kategori', 'text'], ['status', 'Durum', 'text'], ['views', 'Okunma', 'text'], ['createdAt', 'Tarih', 'date']],
             'fields' => fn () => [
@@ -88,7 +88,7 @@ function admin_resources(): array
             },
         ],
         'gallery' => [
-            'table' => 'GalleryItem', 'title' => 'Klinik & Seans Odaları', 'add' => '+ Yeni görsel ekle', 'orderBy' => 'createdAt DESC', 'header' => 'gallery',
+            'table' => 'GalleryItem', 'title' => 'Klinik & Seans Odaları', 'touch' => true, 'add' => '+ Yeni görsel ekle', 'orderBy' => 'createdAt DESC', 'header' => 'gallery',
             'confirm' => 'Bu görseli silmek istediğinize emin misiniz?',
             'columns' => [['img', 'Görsel', 'image'], ['title', 'Başlık', 'text'], ['category', 'Kategori', 'text'], ['order', 'Sıra', 'text']],
             'fields' => fn () => [
@@ -580,6 +580,7 @@ function admin_resource(string $name, array $config, array $rest, string $method
                     $data = $config['beforeSave']($data, $existing);
                 }
                 if (!empty($config['touch'])) {
+                    ensure_updated_at($table);
                     $data['updatedAt'] = now_sql();
                 }
                 if ($isNew) {

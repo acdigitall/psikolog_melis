@@ -70,6 +70,7 @@ CREATE TABLE IF NOT EXISTS `BlogPost` (
   `metaDesc` text COLLATE utf8mb4_unicode_ci,
   `metaKeys` text COLLATE utf8mb4_unicode_ci,
   `createdAt` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  `updatedAt` datetime(3) DEFAULT NULL,
   PRIMARY KEY (`id`),
   UNIQUE KEY `BlogPost_slug_key` (`slug`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -102,6 +103,7 @@ CREATE TABLE IF NOT EXISTS `GalleryItem` (
   `order` int NOT NULL DEFAULT '0',
   `img` varchar(191) COLLATE utf8mb4_unicode_ci NOT NULL,
   `createdAt` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  `updatedAt` datetime(3) DEFAULT NULL,
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -224,6 +226,7 @@ CREATE TABLE IF NOT EXISTS `Service` (
   `metaKeys` text COLLATE utf8mb4_unicode_ci,
   `isFeatured` tinyint(1) NOT NULL DEFAULT '0',
   `createdAt` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  `updatedAt` datetime(3) DEFAULT NULL,
   PRIMARY KEY (`id`),
   UNIQUE KEY `Service_slug_key` (`slug`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

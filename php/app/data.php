@@ -82,7 +82,7 @@ function ensure_page_header_image(): void
 function services(): array
 {
     static $cache = null;
-    return $cache ??= safe(fn () => db_all('SELECT * FROM `Service` ORDER BY id ASC'), []);
+    return $cache ??= safe(fn () => with_updated_at('Service', db_all('SELECT * FROM `Service` ORDER BY id ASC')), []);
 }
 
 function service_by_slug(string $slug): ?array
@@ -93,7 +93,7 @@ function service_by_slug(string $slug): ?array
 function published_posts(): array
 {
     static $cache = null;
-    return $cache ??= safe(fn () => db_all("SELECT * FROM `BlogPost` WHERE status = 'Yayında' ORDER BY createdAt DESC"), []);
+    return $cache ??= safe(fn () => with_updated_at('BlogPost', db_all("SELECT * FROM `BlogPost` WHERE status = 'Yayında' ORDER BY createdAt DESC")), []);
 }
 
 /** Taslaklar yalnızca yöneticiye görünür; her görüntülemede sayaç artar. */
@@ -111,7 +111,37 @@ function post_by_slug(string $slug): ?array
 
 function gallery_items(): array
 {
-    return safe(fn () => db_all('SELECT * FROM `GalleryItem` ORDER BY createdAt DESC'), []);
+    return safe(fn () => with_updated_at('GalleryItem', db_all('SELECT * FROM `GalleryItem` ORDER BY createdAt DESC')), []);
+}
+
+/**
+ * Blog, hizmet ve galeri tablolarına sonradan eklenen `updatedAt` sütunu (sitemap ve şemadaki güncelleme tarihi için).
+ * Sütun yoksa bir kez eklenir; eski kayıtlarda boş kalır ve yerine yayın tarihi kullanılır.
+ */
+function ensure_updated_at(string $table): void
+{
+    static $done = [];
+    if (isset($done[$table])) {
+        return;
+    }
+    $done[$table] = true;
+    if (!db_all("SHOW COLUMNS FROM `$table` LIKE 'updatedAt'")) {
+        db()->exec("ALTER TABLE `$table` ADD COLUMN `updatedAt` DATETIME(3) NULL");
+    }
+}
+
+function with_updated_at(string $table, array $rows): array
+{
+    if ($rows && !array_key_exists('updatedAt', $rows[0])) {
+        ensure_updated_at($table);
+    }
+    return $rows;
+}
+
+/** Kaydın son değiştiği an: güncelleme tarihi yoksa oluşturulma tarihi. */
+function modified_at(?array $row): ?string
+{
+    return $row ? (($row['updatedAt'] ?? null) ?: ($row['createdAt'] ?? null)) : null;
 }
 
 /** Randevu formu ve blog kategorileri hizmet başlıklarından gelir (ayrı kategori listesi tutulmaz). */
